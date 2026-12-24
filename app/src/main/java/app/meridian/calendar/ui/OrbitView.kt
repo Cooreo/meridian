@@ -107,10 +107,6 @@ fun OrbitView(
                 color = outline.copy(alpha = if (idx == 0) 0.55f else 0.30f),
                 radius = r, center = Offset(cx, cy), style = Stroke(width = 1.dp.toPx())
             )
-            val label = RING_LABELS[idx]
-            val measured = measurer.measure(label, TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = onSurfaceVariant))
-            drawText(measurer, label, topLeft = Offset(cx + 6.dp.toPx(), cy - r - measured.size.height / 2f),
-                style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = onSurfaceVariant))
         }
         drawLine(outline.copy(alpha = 0.10f), Offset(cx - maxR, cy), Offset(cx + maxR, cy), 1.dp.toPx())
         drawLine(outline.copy(alpha = 0.10f), Offset(cx, cy - maxR), Offset(cx, cy + maxR), 1.dp.toPx())
@@ -141,6 +137,13 @@ fun OrbitView(
             } else if (node.events.first().importance >= 5) {
                 drawCircle(accent, radius = r + 4.dp.toPx(), center = Offset(px, py), style = Stroke(width = 1.dp.toPx()))
             }
+        }
+        RING_FRACTIONS.forEachIndexed { idx, frac ->
+            val r = maxR * frac
+            val label = RING_LABELS[idx]
+            val measured = measurer.measure(label, TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = onSurfaceVariant))
+            drawText(measurer, label, topLeft = Offset(cx + 6.dp.toPx(), cy - r - measured.size.height / 2f),
+                style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = onSurfaceVariant))
         }
     }
 }

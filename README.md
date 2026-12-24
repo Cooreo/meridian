@@ -31,4 +31,8 @@ The signing key and passwords are intentionally **not** in this repository. See 
 
 - [`docs/TTS.md`](docs/TTS.md) — TTS engine comparison, latency, size and licences
 - [`docs/RELEASE_KEY.md`](docs/RELEASE_KEY.md) — signing key backup and anti-conflict policy
-- [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — what was verified and what could not be tested here
+- [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — verification record and environment limits
+
+## Website
+
+Published from this repository via GitHub Pages: https://cooreo.github.io/meridian/ (Home, Features, Design, Download; interactive blob, progress bar and orbit demos; newest APK resolved from `app/release/`).

@@ -156,6 +156,23 @@ fun formatRemaining(deltaMs: Long): String {
     }
 }
 
+/** Compact display form used in narrow progress bars. */
+fun formatRemainingCompact(deltaMs: Long): String {
+    if (deltaMs <= 0L) return "00:00:00"
+    val totalSeconds = deltaMs / 1000L
+    val years = totalSeconds / (365L * 86400L)
+    val months = (totalSeconds % (365L * 86400L)) / (30L * 86400L)
+    val days = totalSeconds / 86400L
+    val hours = (totalSeconds % 86400L) / 3600L
+    val minutes = (totalSeconds % 3600L) / 60L
+    val seconds = totalSeconds % 60L
+    return when {
+        years >= 1 -> "${years}y ${months}m"
+        days >= 1 -> "${days}d ${hours}h"
+        else -> "%02d:%02d:%02d".format(hours, minutes, seconds)
+    }
+}
+
 /** Formal spoken phrasing for the voice assistant. */
 fun formatSpokenRemaining(deltaMs: Long): String {
     if (deltaMs <= 0L) return "now"

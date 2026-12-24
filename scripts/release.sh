@@ -39,4 +39,17 @@ if [[ -f "$ROOT/app/release/meridian-v1.apk" ]]; then
   [[ "$SHA_V1" == "$SHA_RELEASE" ]] || { echo "Certificate differs from v1 release; would cause a package conflict"; exit 1; }
 fi
 mv "$STAGE" "$OUT"
+SHA256_APK="$(sha256sum "$OUT" | awk '{print $1}')"
+SIZE_APK="$(stat -c%s "$OUT")"
+cat > "$ROOT/app/release/latest.json" <<JSON
+{
+  "versionCode": ${VERSION_CODE},
+  "versionName": "${VERSION_NAME}",
+  "fileName": "meridian-v${VERSION_CODE}.apk",
+  "sizeBytes": ${SIZE_APK},
+  "sha256": "${SHA256_APK}",
+  "signingCertSha256": "${SHA_RELEASE}",
+  "packageName": "app.meridian.calendar"
+}
+JSON
 echo "RELEASE READY: $OUT ($(stat -c%s "$OUT") bytes, versionCode $VERSION_CODE, cert $SHA_RELEASE)"

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian — Your event horizon</title>
+<meta name="description" content="A formal, on-device Android event horizon built with Kotlin and Jetpack Compose.">
+<link rel="stylesheet" href="./assets/site.css">
+</head><body>
+<header class="site"><div class="wrap nav">
+  <a class="brand" href="./index.html" data-page><span class="mark" aria-hidden="true"></span>MERIDIAN</a>
+  <nav class="links" aria-label="Primary">
+    <a href="./index.html" data-page class="active">Home</a>
+    <a href="./features.html" data-page>Features</a>
+    <a href="./design.html" data-page>Design</a>
+    <a href="./download.html" data-page>Download</a>
+  </nav>
+  <a class="nav-cta" href="./download.html" data-page>Get the APK</a>
+</div></header>
+<main>
+<section class="wrap hero">
+  <div>
+    <p class="eyebrow">On-device · Android · Material 3</p>
+    <h1>Time, composed with precision.</h1>
+    <p class="lead">Meridian is a calm, formal event horizon. One continuous progress bar carries you toward what matters next; an orbit gives every commitment its place. No accounts, no analytics, no noise.</p>
+    <div class="row">
+      <a class="btn primary" href="./download.html" data-page>Download Meridian</a>
+      <a class="btn ghost" href="./design.html" data-page>Explore the design</a>
+    </div>
+    <p class="small" style="margin-top:22px">Signed APK · app.meridian.calendar · Android 8.0 and later</p>
+  </div>
+  <div class="device">
+    <div class="device-bar"><span>ORBIT</span><span>09:41</span></div>
+    <div class="device-screen"><img src="./docs/assets/screens/01-orbit.png" alt="Meridian Orbit home screen showing the filling progress bar and five temporal rings" width="720" height="1440"></div>
+  </div>
+</section>
+<section class="wrap" id="demo">
+  <div class="eyebrow">Interactive study</div>
+  <h2>The three signatures, in motion.</h2>
+  <p class="lead">Speak a line with the audio-reactive blob, then move the slider from ten seconds to ten years to see the progress bar expand in the final 24 hours and the orbit respond.</p>
+  <div class="grid cols-3">
+    <div class="demo-panel">
+      <div class="demo-head"><span class="kicker">01 · VOICE BLOB</span><button class="btn ghost" id="demo-play" type="button" style="padding:7px 14px;font-size:12px">Play line</button></div>
+      <canvas id="blob-canvas" aria-label="Animated fluid voice blob"></canvas>
+      <p class="subtitle" id="demo-subtitle" aria-live="polite">Boss, the event Board review is close to happening. In three hours and twelve minutes.</p>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-head"><span class="kicker">02 · FILLING BAR</span><span class="chip">10 s → 10 y</span></div>
+      <div class="signature-bar" id="signature-bar">
+        <div class="fill" id="bar-fill"></div>
+        <div class="content"><div class="label" id="bar-title">Board review</div><div class="clock" id="bar-clock">03:12:48</div></div>
+      </div>
+      <div class="bar-controls"><label for="range-slider">Time horizon</label><input id="range-slider" type="range" min="0" max="1000" value="420" aria-label="Time remaining horizon"></div>
+      <p class="small" style="margin-top:10px">Within 24 hours the bar smoothly expands into a live h:m:s countdown.</p>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-head"><span class="kicker">03 · ORBIT</span><span class="chip">5 rings</span></div>
+      <canvas id="orbit-canvas" aria-label="Orbit view with five temporal rings"></canvas>
+      <p class="small">Now sits at the centre. Nodes move inward as dates approach; size is importance, colour is category.</p>
+    </div>
+  </div>
+</section>
+<section class="wrap">
+  <div class="grid cols-3">
+    <div class="card"><div class="kicker">PRIVACY</div><h3>Entirely on your device</h3><p>Events, settings and generated speech cache stay local. The app has no accounts, analytics or ads.</p></div>
+    <div class="card"><div class="kicker">PRECISION</div><h3>Exact to the second</h3><p>Reminders from ten seconds away, re-armed after reboot and time-zone changes, with correct DST and leap-year handling.</p></div>
+    <div class="card"><div class="kicker">CONTINUITY</div><h3>Updates that keep your data</h3><p>One permanent package ID and one release signing key. In-app updates verify signature and version before installation.</p></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./download.html" data-page>Download</a> · <a href="./README.md">Repository</a></span></div></footer>
+<script src="./assets/site.js" defer></script>
+</body></html>
