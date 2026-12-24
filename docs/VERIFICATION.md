@@ -5,7 +5,8 @@
 - **APK structure and signing** (`scripts/release.sh`, `apksigner`, `aapt2 dump badging`):
   - `app/release/meridian-v1.apk` — 18,214,563 bytes, versionCode 1 / versionName 1.0
   - `app/release/meridian-v2.apk` — 18,218,659 bytes, versionCode 2 / versionName 2.0
-  - Both: `app.meridian.calendar`, minSdk 26, targetSdk 35, v2 signature true, one signer, identical certificate SHA-256 `a033f9852b99772134c968c51da9f5b3bba189672123cab110ed754c928d9c0c`, well below GitHub's 100 MB limit.
+  - `app/release/meridian-v3.apk` — 18,218,659 bytes, versionCode 3 / versionName 3.0
+  - All three: `app.meridian.calendar`, minSdk 26, targetSdk 35, v2 signature true, one signer, identical certificate SHA-256 `a033f9852b99772134c968c51da9f5b3bba189672123cab110ed754c928d9c0c`, well below GitHub's 100 MB limit.
   - DEX contents include all application classes (`MainActivity`, `FillingBar`, `BlobOverlay`, `OrbitView`, `MonthView`, `EventEditor`, `SettingsPanel`, `AndroidTtsEngine`, `UpdateChecker`, `NextEventWidget`, `ReminderScheduler`, `MeridianEvent`) and `androidx.compose.material3`.
 - **Release gate** rejects wrong applicationId, wrong versionCode, >100 MB, failed v2 signature, or a certificate differing from v1.
 - **Date and progress logic** (JVM unit checks against `model/Event.kt`): 10-second event progress 0% → 50% → 100%; 10-year event formatting and progress; Europe/Warsaw DST spring-forward day (23 hours) and wall-time preservation; yearly leap-day (Feb 29 → Feb 28 → Feb 29); daily recurrence across DST; repeating-event progress anchoring to the previous occurrence; numeric version comparison (v10 &gt; v2).
@@ -24,3 +25,5 @@ No Android emulator or physical device is available (no `/dev/kvm`, no system im
 ## Screenshots
 
 The five images in `docs/assets/screens/` are layout-faithful visual renders generated from the application's Compose palette, metrics and component geometry. They are **not** device captures; once a device is available they should be replaced with real screenshots.
+
+- **v3 fixes**: exact alarm cancellation now tracks scheduled alarm request codes in on-device preferences; the progress bar duplicate text layer uses the measured full container width instead of scaling beyond parent constraints (prevents layout failures at very small progress fractions such as a ten-year event).

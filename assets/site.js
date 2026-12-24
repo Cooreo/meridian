@@ -234,8 +234,8 @@
       if (info) info.textContent = 'SHA-256: ' + data.sha256;
     }
     // Known newest build — works offline immediately, upgraded by manifest/API.
-    var fallback = { versionName: '2.0', versionCode: 2, fileName: 'meridian-v2.apk',
-      sizeBytes: 18218659, sha256: '9284cfcfde83cea9e365b93ef37bc994f5a5d68ecc46371f6154684addda5e79' };
+    var fallback = { versionName: '3.0', versionCode: 3, fileName: 'meridian-v3.apk',
+      sizeBytes: 18218659, sha256: '2242bd528632468256ab7dcb17d186ac629098f8b9c070b14a83e4603ee7c0a5' };
     setInfo(fallback);
     fetch('./app/release/latest.json', { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('no manifest'); return r.json();
