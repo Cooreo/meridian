@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Meridian</string>
+    <string name="widget_label">Meridian — Next Event</string>
+    <string name="widget_empty">No upcoming events</string>
+    <string name="channel_reminders">Event reminders</string>
+    <string name="channel_reminders_desc">Exact reminders for scheduled events</string>
+</resources>
