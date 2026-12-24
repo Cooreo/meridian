@@ -211,6 +211,7 @@ class MainActivity : ComponentActivity() {
         var updateStatus by remember { mutableStateOf<String?>(null) }
         var showUpdateBanner by remember { mutableStateOf(updateInfo) }
         var dismissedUpdate by remember { mutableStateOf<Int?>(null) }
+        var completedEvent by remember { mutableStateOf<Pair<MeridianEvent, Long>?>(null) }
 
         LaunchedEffect(initialEventId) {
             if (initialEventId != null) {
@@ -256,6 +257,14 @@ class MainActivity : ComponentActivity() {
                 .minByOrNull { it.second }
         }
 
+        LaunchedEffect(now, next) {
+            val current = next
+            if (current != null && current.second <= now && now - current.second < 3_000L) {
+                completedEvent = current
+            } else if (completedEvent != null && now - completedEvent!!.second >= 3_000L) {
+                completedEvent = null
+            }
+        }
         BackHandler(enabled = editorOpen || settingsOpen || clusterEvents != null || selectedEvent != null || searchOpen) {
             when {
                 editorOpen -> editorOpen = false
@@ -284,9 +293,11 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     // Full-width signature filling progress bar for the next event.
-                    if (next != null) {
-                        FillingBar(event = next.first, now = now, occurrence = next.second,
-                            onOpen = { selectedEvent = next.first })
+                    // On completion it holds the finished state briefly, then hands over.
+                    val shown = completedEvent ?: next
+                    if (shown != null) {
+                        FillingBar(event = shown.first, now = now, occurrence = shown.second,
+                            onOpen = { selectedEvent = shown.first })
                     } else {
                         Box(
                             Modifier.fillMaxWidth().height(58.dp)
@@ -457,7 +468,8 @@ class MainActivity : ComponentActivity() {
                 title = { Text("Update available") },
                 text = {
                     Text("Version ${info.versionCode} (${info.fileName}, ${info.sizeBytes / 1024 / 1024} MB) is available. " +
-                        "The download will be verified for package name, signature and version before installation.")
+                        "Export a backup from Settings before updating. The download will be " +
+                        "verified for package name, signature and version before installation.")
                 },
                 confirmButton = {
                     TextButton(onClick = {

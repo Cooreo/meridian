@@ -1,0 +1,9 @@
+{
+  "versionCode": 2,
+  "versionName": "2.0",
+  "fileName": "meridian-v2.apk",
+  "sizeBytes": 18218659,
+  "sha256": "9284cfcfde83cea9e365b93ef37bc994f5a5d68ecc46371f6154684addda5e79",
+  "signingCertSha256": "a033f9852b99772134c968c51da9f5b3bba189672123cab110ed754c928d9c0c",
+  "packageName": "app.meridian.calendar"
+}

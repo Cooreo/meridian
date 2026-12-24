@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design — Meridian</title>
+<link rel="stylesheet" href="./assets/site.css">
+</head><body>
+<header class="site"><div class="wrap nav">
+  <a class="brand" href="./index.html" data-page><span class="mark" aria-hidden="true"></span>MERIDIAN</a>
+  <nav class="links" aria-label="Primary">
+    <a href="./index.html" data-page>Home</a><a href="./features.html" data-page>Features</a>
+    <a href="./design.html" data-page class="active">Design</a><a href="./download.html" data-page>Download</a>
+  </nav><a class="nav-cta" href="./download.html" data-page>Get the APK</a>
+</div></header>
+<main>
+<section class="wrap">
+  <p class="eyebrow">Visual language</p>
+  <h1>Composed, precise, never cluttered.</h1>
+  <p class="lead">A fixed palette of deep navy and graphite with one restrained blue accent. Category tints are desaturated so they inform without competing. Wording is formal throughout, with one exception: the voice assistant addresses the user as "Boss" by default.</p>
+  <div class="card">
+    <div class="kicker">PALETTE</div>
+    <div class="palette">
+      <div class="swatch"><div class="color" style="background:#0B1628"></div><span>#0B1628 · Navy</span></div>
+      <div class="swatch"><div class="color" style="background:#121F33"></div><span>#121F33 · Surface</span></div>
+      <div class="swatch"><div class="color" style="background:#1C2532"></div><span>#1C2532 · Graphite</span></div>
+      <div class="swatch"><div class="color" style="background:#6FA8C7"></div><span>#6FA8C7 · Accent</span></div>
+      <div class="swatch"><div class="color" style="background:#EAF0F6"></div><span>#EAF0F6 · Text</span></div>
+    </div>
+    <p style="margin-top:18px">Light theme inverts surfaces to near-white while retaining the same navy text and restrained blue accent. No emoji are used anywhere in the interface.</p>
+  </div>
+</section>
+<section class="wrap">
+  <div class="eyebrow">Interface studies</div>
+  <h2>Five views, one system.</h2>
+  <p class="lead">Layout-faithful visual studies rendered from the application's Compose specifications (palette, metrics, typography and component geometry). Device captures were not possible in the build environment; see the verification notes in the repository.</p>
+  <div class="screens">
+    <figure><img src="./docs/assets/screens/01-orbit.png" alt="Orbit view" loading="lazy"><figcaption>01 · Orbit home — five temporal rings around Now, with the filling progress bar above.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/02-list.png" alt="List view" loading="lazy"><figcaption>02 · List — chronological filling bars; the imminent event expands with a live countdown.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/03-month.png" alt="Month view" loading="lazy"><figcaption>03 · Month — busy and important days marked with category dots; selected day below.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/04-voice.png" alt="Voice assistant blob" loading="lazy"><figcaption>04 · Voice assistant — audio-reactive fluid blob with synchronized subtitles; tap to dismiss.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/05-settings.png" alt="Settings" loading="lazy"><figcaption>05 · Settings — form of address, voice and motion options, theme and backup controls.</figcaption></figure>
+  </div>
+</section>
+<section class="wrap">
+  <div class="grid cols-3">
+    <div class="card"><div class="kicker">MOTION</div><h3>Fluid, then still</h3><p>Page transitions echo the blob with a radial reveal in roughly 280 ms. System reduced-motion settings replace all animation with an instant state change.</p></div>
+    <div class="card"><div class="kicker">HAPTICS</div><h3>Restrained feedback</h3><p>A tick accompanies selection and a gentle press confirms saving. Notification vibration is brief and deliberate.</p></div>
+    <div class="card"><div class="kicker">TYPOGRAPHY</div><h3>Clear hierarchy</h3><p>Compose typography with monospaced countdowns, wide-tracked small capitals for section markers, and system font-size scaling.</p></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./features.html" data-page>Features</a> · <a href="./download.html" data-page>Download</a></span></div></footer>
+<script src="./assets/site.js" defer></script>
+</body></html>
