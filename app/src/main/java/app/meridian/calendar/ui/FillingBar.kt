@@ -19,9 +19,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -69,12 +75,15 @@ fun FillingBar(
                       else MeridianColors.category(event.category),
         animationSpec = tween(motionMs), label = "fill"
     )
+    var totalWidthPx by remember { mutableIntStateOf(0) }
+    val totalWidthDp = with(LocalDensity.current) { totalWidthPx.toDp() }
     val shape = if (rounded) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp)
     val onFill = if (completed) MaterialTheme.colorScheme.onSurface else MeridianColors.Navy
 
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .onSizeChanged { totalWidthPx = it.width }
             .height(animatedHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -99,7 +108,7 @@ fun FillingBar(
                 .fillMaxHeight()
                 .clip(shape)
         ) {
-            Box(Modifier.fillMaxWidth(1f / fraction.coerceIn(0.0001f, 1f)).fillMaxHeight()) {
+            Box(Modifier.width(totalWidthDp).fillMaxHeight()) {
                 BarText(event, occurrence, delta, completed, expanded, now, onFill)
             }
         }

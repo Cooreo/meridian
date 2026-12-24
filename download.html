@@ -18,10 +18,10 @@
   <p class="lead">A signed Android APK, published directly from <code>app/release/</code>. The button below always resolves to the newest build in that folder. Updates install over previous versions without losing your events.</p>
   <div class="card" style="max-width:640px">
     <div class="kicker">LATEST RELEASE</div>
-    <p class="metric" id="download-version">Version 2.0 · build 2 · 17.4 MB</p>
-    <p class="small" id="download-info" style="word-break:break-all">SHA-256: loading…</p>
+    <p class="metric" id="download-version">Version 3.0 · build 3 · 17.4 MB</p>
+    <p class="small" id="download-info" style="word-break:break-all">SHA-256: 2242bd528632468256ab7dcb17d186ac629098f8b9c070b14a83e4603ee7c0a5</p>
     <div class="row" style="margin-top:22px">
-      <a class="btn primary" id="download-btn" href="./app/release/meridian-v2.apk" download="meridian-v2.apk">Download newest APK</a>
+      <a class="btn primary" id="download-btn" href="./app/release/meridian-v3.apk" download="meridian-v3.apk">Download newest APK</a>
       <a class="btn ghost" href="#verify">Verification</a>
     </div>
     <p class="small" style="margin-top:18px">Package <code>app.meridian.calendar</code> · minSdk 26 · targetSdk 35 · v2 signature · no embedded tokens or trackers.</p>
@@ -33,7 +33,7 @@
   <p class="lead">Every published build uses the same release certificate (<code>a033f985…c0c</code>). Meridian also verifies the package name, certificate and versionCode inside the app before offering installation.</p>
   <div class="card">
     <div class="kicker">APK SIGNATURE SCHEME V2</div>
-    <pre>apksigner verify --print-certs meridian-v2.apk
+    <pre>apksigner verify --print-certs meridian-v3.apk
 # Signer #1 certificate SHA-256 digest:
 # a033f9852b99772134c968c51da9f5b3bba189672123cab110ed754c928d9c0c</pre>
     <p style="margin-top:14px">Export a JSON backup from Settings before updating or changing installations. Back up the release signing key separately as described in <code>docs/RELEASE_KEY.md</code>.</p>

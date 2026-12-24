@@ -48,13 +48,25 @@ object ReminderScheduler {
     }
 
     private fun cancelAll(context: Context, am: AlarmManager) {
-        val pi = PendingIntent.getBroadcast(
-            context, 0, Intent(context, ReminderReceiver::class.java),
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-        )
-        // Individual pending intents are uniquely keyed per event/action/offset;
-        // cancelling is done by replacing them with the same requestCode below.
-        if (pi != null) am.cancel(pi)
+        val prefs = context.getSharedPreferences("meridian-alarms", Context.MODE_PRIVATE)
+        prefs.getStringSet("active", emptySet())?.forEach { entry ->
+            val parts = entry.split("|")
+            if (parts.size != 2) return@forEach
+            val code = parts[0].toIntOrNull() ?: return@forEach
+            val pi = PendingIntent.getBroadcast(
+                context, code, Intent(context, ReminderReceiver::class.java).apply { action = parts[1] },
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pi != null) am.cancel(pi)
+        }
+        prefs.edit().clear().apply()
+    }
+
+    private fun rememberAlarm(context: Context, requestCode: Int, action: String) {
+        val prefs = context.getSharedPreferences("meridian-alarms", Context.MODE_PRIVATE)
+        val set = prefs.getStringSet("active", emptySet())?.toMutableSet() ?: mutableSetOf()
+        set.add("$requestCode|$action")
+        prefs.edit().putStringSet("active", set).apply()
     }
 
     private fun scheduleExact(
@@ -73,8 +85,10 @@ object ReminderScheduler {
         )
         try {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
+            rememberAlarm(context, requestCode, action)
         } catch (_: SecurityException) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi)
+            rememberAlarm(context, requestCode, action)
         }
     }
 
