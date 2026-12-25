@@ -69,7 +69,15 @@ jobs:
           adb devices -l
           echo "=== emulator-boot.log ==="
           tail -n 40 artifacts/emulator-boot.log
-          bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
+          if [ "${BOOT:-}" != "1" ]; then
+            echo "=== KVM/CPU CHECK ==="
+            ls -la /dev/kvm 2>&1 || true
+            lscpu | grep -i virt || true
+            echo "=== EMULATOR EXIT ==="
+            wait $EMUPID 2>/dev/null || true
+            echo "EMULATOR EXIT CODE=$?"
+          fi
+          timeout 120 bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
           RESULT=${PIPESTATUS[0]}
           kill $EMUPID 2>/dev/null || true
           echo "SMOKE RESULT=$RESULT"
@@ -82,7 +90,7 @@ jobs:
           {
             echo "## CI run ${{ github.run_id }} — ${{ job.status }}"
             ls -la artifacts/ ci-*.log 2>&1 || true
-            for f in ci-sdk.log ci-build.log ci-test.log ci-emulator.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
+            for f in ci-sdk.log ci-build.log ci-test.log ci-emulator.log artifacts/emulator-boot.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
               if [ -f "$f" ]; then
                 echo "### $f"
                 echo '```'
