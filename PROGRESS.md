@@ -17,23 +17,24 @@ Base: `90ce0a1` (main after PR #4 / v4).
 - [x] Fixed by clamping `base` and glow radius to `>= 1f` (`4535363`).
 - [x] CI run `51744449091` **SUCCESS**: `DEBUG LAUNCH OK`, `RELEASE LAUNCH OK`, `SMOKE PASS`, no `FATAL EXCEPTION`, JVM unit tests pass. Home screen reached on both builds.
 
-## Stage 2 — App redesign ("event horizon") — IN PROGRESS
-- [x] Design tokens + bundled fonts: `MeridianTheme.kt` (near-black `#08090C`, ivory `#F3EFE6`, amber `#E9A24B`, rare cool blue `#6D9EC7`; matching paper/ink light theme; Space Grotesk display, Inter body, JetBrains Mono tabular digits; OFL licenses in `docs/`).
-- [ ] Orbit home: glowing depth rings, smooth node motion, pinch zoom, animated node → detail transition, readable clusters.
-- [ ] Filling bar: liquid gradient, glowing edge, milestone ticks, rolling countdown digits, calm completion.
-- [ ] List: Today / This Week / Later groups; swipe to complete or delete with undo.
-- [ ] Month: swipe between months, heat intensity for busy days, day bottom sheet.
-- [ ] Editor: fast bottom sheet, quick date chips, category/importance pickers, live preview.
-- [ ] Voice blob: richer audio-reactive fluid, dismissible by tap (with zero-radius guard retained).
-- [ ] Polish: onboarding explaining permissions, empty states, settings, search, widget, adaptive/themed icon, splash screen, edge-to-edge, haptics, predictive back, tablet/landscape.
-- [ ] Keep existing features and JSON/event backwards compatibility (add migrations only if needed).
+## Stage 2 — App redesign ("event horizon") — COMPLETE
+- [x] Design tokens + bundled fonts (`ui/MeridianTheme.kt`, `res/font/*.ttf`, OFL licences in `docs/`): near-black `#08090C`, ivory `#F3EFE6`, amber `#E9A24B`, rare cool blue `#6D9EC7`; matching paper/ink light theme; Space Grotesk display, Inter body, JetBrains Mono tabular digits; `themeMode` (system/dark/light) and `compactOverride` motion.
+- [x] Orbit home (`ui/OrbitView.kt`): five temporal depth rings, ambient halo, drifting luminous arcs, pinch zoom, double-tap reset, tap ripple, cluster counting for crowded sectors.
+- [x] Filling bar (`ui/FillingBar.kt`): liquid gradient with glowing leading edge, 25/50/75% milestone ticks, tabular rolling countdown digits, expansion ramp within 24 h of an event, calm muted completion.
+- [x] List (`ui/ListView.kt`): Today / This Week / Later grouping, collapsible Past, swipe left to complete / right to delete with snackbar undo.
+- [x] Month (`ui/MonthView.kt`): swipeable months, heat-intensity dots for busy days, selected-day filling bars in a bottom sheet.
+- [x] Editor (`ui/EventEditor.kt`): fast bottom sheet, quick date chips, ISO date and time pickers, category/importance/repeat/multi-reminder selectors, notes, templates, live preview.
+- [x] Voice blob (`ui/BlobOverlay.kt`): audio-reactive fluid with envelope fallback, tap to dismiss, zero-radius guard retained.
+- [x] Polish (`MainActivity.kt`, `ui/SettingsPanel.kt`, `res/`): onboarding with notification/exact-alarm prompts, empty states, search and category filters, detail sheet with pin/duplicate/share/undo, day sheet, cluster dialog, settings (address, theme, motion, voice diagnostics, export/import, in-app updates), near-black/amber adaptive icon, splash (`values-v31`), widget styling, edge-to-edge, haptics, predictive back.
+- [x] Backwards compatibility: existing `EventStore` JSON, `SettingsStore` defaults and published v4 signing cert untouched.
+- [x] CI run `51788883035` **SUCCESS**: debug + R8 release assemble, 19 JVM tests pass, API 34 emulator `DEBUG LAUNCH OK`, `RELEASE LAUNCH OK`, `SMOKE PASS`, no `FATAL EXCEPTION`.
 
-## Stage 3 — Useful features (on-device)
-- [ ] 1. Quick add from text ("Dentist tomorrow 15:00") with preview before saving.
-- [ ] 2. Multiple reminders per event (already present) + snooze from notification.
-- [ ] 3. Pin one event to the main filling bar.
-- [ ] 4. Event templates and duplicate event.
-- [ ] 5. Share event as a countdown card image.
+## Stage 3 — Useful features (on-device) — COMPLETE
+- [x] 1. Quick add from text (`model/QuickAddParser.kt`): "Dentist tomorrow 15:00", "Call mom in 2 hours", "Review at 4pm tomorrow", ISO dates, weekdays, next week/month/year, category guessing; preview before saving.
+- [x] 2. Multiple reminders per event + notification snooze 10 m / 1 h (`reminders/ReminderScheduler.kt`, `SnoozeReceiver`).
+- [x] 3. Pin one event to the main filling bar (`SettingsStore.pinnedEventId`, detail-sheet pin toggle).
+- [x] 4. Event templates (`SettingsStore.templates`, JSON-backed) and duplicate event.
+- [x] 5. Share event as a 1080×1350 countdown card image (`ui/ShareCard.kt`, `FileProvider` URI).
 
 ## Stage 4 — Spectacular website
 - [ ] Hero with live interactive orbit and huge typography; scroll-driven story (scroll fills bar, pinned phone mockup, depth/parallax); time slider; audio-reactive blob demo.
@@ -52,4 +53,4 @@ Base: `90ce0a1` (main after PR #4 / v4).
 - [ ] Write `MORNING.md`.
 
 ## Next step
-Implement Stage 2 UI redesign across OrbitView, FillingBar, ListView, MonthView, EventEditor, SettingsPanel, BlobOverlay, MainActivity and resources; verify with CI emulator screenshots.
+Stage 4: spectacular website (interactive orbit hero, scroll-driven story, time slider, audio blob demo, download page with automatic latest-APK lookup), fix footer "Repository" link, replace stylized mockups with real device captures from a CI screenshot pass; then Stage 5 quality loop and Stage 6 `MORNING.md`.
