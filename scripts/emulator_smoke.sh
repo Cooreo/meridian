@@ -11,6 +11,7 @@ fail() { echo "SMOKE FAIL: $1"; adb logcat -d > artifacts/fail-logcat.txt; exit 
 
 echo "=== Installing debug APK ==="
 adb install -r "$DEBUG_APK" || fail "debug install"
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am force-stop "$PKG" || true
 echo "=== Launching debug ==="
@@ -23,6 +24,7 @@ echo "DEBUG LAUNCH OK"
 
 echo "=== Installing release APK (R8, CI test signing) ==="
 adb install -r "$RELEASE_APK" || fail "release install"
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am force-stop "$PKG" || true
 echo "=== Launching release ==="
