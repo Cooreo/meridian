@@ -24,6 +24,8 @@ object ReminderScheduler {
     const val CHANNEL_ID = "meridian-reminders"
     const val ACTION_REMINDER = "app.meridian.calendar.REMINDER"
     const val ACTION_COMPLETION = "app.meridian.calendar.COMPLETION"
+    const val ACTION_SNOOZE = "app.meridian.calendar.SNOOZE"
+    const val EXTRA_SNOOZE_MINUTES = "snooze_minutes"
     const val EXTRA_EVENT_ID = "event_id"
     const val EXTRA_OCCURRENCE = "occurrence_ms"
 
@@ -103,8 +105,18 @@ object ReminderScheduler {
         val pi = PendingIntent.getActivity(
             context, event.id.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        fun snoozeIntent(minutes: Int): PendingIntent = PendingIntent.getBroadcast(
+            context, kotlin.math.abs(event.id.hashCode() + offsetSeconds * 31 + minutes),
+            Intent(context, SnoozeReceiver::class.java).apply {
+                action = ACTION_SNOOZE
+                putExtra(EXTRA_EVENT_ID, event.id)
+                putExtra(EXTRA_OCCURRENCE, occurrenceMs)
+                putExtra(EXTRA_SNOOZE_MINUTES, minutes)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_meridian)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text + if (event.notes.isBlank()) "" else "\n${event.notes}"))
@@ -113,6 +125,8 @@ object ReminderScheduler {
             .setAutoCancel(true)
             .setContentIntent(pi)
             .setVibrate(longArrayOf(0, 120, 80, 120))
+            .addAction(R.drawable.ic_stat_meridian, "Snooze 10m", snoozeIntent(10))
+            .addAction(R.drawable.ic_stat_meridian, "Snooze 1h", snoozeIntent(60))
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(kotlin.math.abs(event.id.hashCode() + offsetSeconds), notification) }
     }
@@ -137,5 +151,37 @@ class ReminderReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         ReminderScheduler.rescheduleAll(context)
+    }
+}
+
+/** Schedules a snoozed reminder using an exact alarm where permitted. */
+class SnoozeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ReminderScheduler.ACTION_SNOOZE) return
+        val eventId = intent.getStringExtra(ReminderScheduler.EXTRA_EVENT_ID) ?: return
+        val occurrence = intent.getLongExtra(ReminderScheduler.EXTRA_OCCURRENCE, System.currentTimeMillis())
+        val minutes = intent.getIntExtra(ReminderScheduler.EXTRA_SNOOZE_MINUTES, 10).coerceIn(1, 1440)
+        val trigger = System.currentTimeMillis() + minutes * 60_000L
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = PendingIntent.getBroadcast(
+            context, kotlin.math.abs(eventId.hashCode() + 7919 + minutes),
+            Intent(context, ReminderReceiver::class.java).apply {
+                action = ReminderScheduler.ACTION_REMINDER
+                putExtra(ReminderScheduler.EXTRA_EVENT_ID, eventId)
+                putExtra(ReminderScheduler.EXTRA_OCCURRENCE, occurrence)
+                putExtra("offset_seconds", 0)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        try {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi)
+        } catch (_: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi)
+        }
+        runCatching {
+            androidx.core.app.NotificationManagerCompat.from(context).cancel(
+                kotlin.math.abs(eventId.hashCode() + minutes)
+            )
+        }
     }
 }

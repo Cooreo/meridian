@@ -25,6 +25,8 @@ jobs:
           cp -r assets docs public/
           mkdir -p public/app
           cp -r app/release public/app/
+          mkdir -p public/app/src/main/res
+          cp -r app/src/main/res/font public/app/src/main/res/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

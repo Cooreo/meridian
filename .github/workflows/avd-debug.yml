@@ -1,0 +1,43 @@
+name: AVD quick diagnostics
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  avd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - name: Install emulator and API 34 image
+        run: |
+          sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
+          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force
+          echo "=== installed ==="
+          sdkmanager --list_installed
+      - name: Boot AVD and diagnose
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          emulator -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -verbose > boot.log 2>&1 &
+          adb wait-for-device
+          for i in $(seq 1 60); do
+            B=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            echo "poll $i boot=$B"
+            [ "$B" = "1" ] && break
+            sleep 2
+          done
+          echo "=== FINAL BOOT=$B ==="
+          echo "=== boot.log ==="
+          tail -n 60 boot.log
+          echo "=== adb ==="
+          adb devices -l
+      - name: Comment diagnostics
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "## AVD diagnostic run ${{ github.run_id }}"; echo '```'; tail -n 90 boot.log 2>/dev/null || true; echo '```'; } > avd-report.md
+          gh issue comment 5 --body-file avd-report.md
+# trigger diagnostics

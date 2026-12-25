@@ -1,7 +1,6 @@
 package app.meridian.calendar.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -31,15 +31,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.meridian.calendar.data.SettingsStore
 import app.meridian.calendar.data.ThemeMode
 import app.meridian.calendar.voice.VoiceDiagnostics
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsPanel(
     settings: SettingsStore,
@@ -47,85 +46,94 @@ fun SettingsPanel(
     importLauncher: ActivityResultLauncher<Intent>,
     onExport: () -> Unit,
     onCheckUpdate: () -> Unit,
+    onThemeChanged: (ThemeMode) -> Unit,
+    onMotionChanged: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     var address by remember { mutableStateOf(settings.addressName) }
     var status by remember { mutableStateOf("") }
     Surface(color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp)) {
-            Text("Settings", color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(16.dp))
-            Text("FORM OF ADDRESS", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(22.dp)) {
+            Text("SETTINGS", style = MeridianType.Eyebrow.copy(color = MaterialTheme.colorScheme.primary))
+            Spacer(Modifier.height(4.dp))
+            Text("Make it yours", style = MeridianType.Headline)
+            Spacer(Modifier.height(18.dp))
+            HorizonFieldLabel("FORM OF ADDRESS")
             OutlinedTextField(value = address, onValueChange = { address = it },
                 label = { Text("Address the user as") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Button(onClick = { settings.addressName = address; status = "Address updated." }) {
-                Text("Save address")
+                Text("Save address", style = MeridianType.BodyMedium)
             }
-            Spacer(Modifier.height(18.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-            Spacer(Modifier.height(12.dp))
-            ToggleRow("Mute voice", "Subtitles remain visible when voice is muted.",
-                settings.voiceMuted) { settings.voiceMuted = it; if (it) status = "Voice muted. Subtitles remain visible." }
-            ToggleRow("Voice assistant visual", "Show the fluid blob on a fresh launch.",
-                settings.blobEnabled) { settings.blobEnabled = it }
-            ToggleRow("Reduced motion", "Minimise animation in the application.",
-                settings.compactMotion) { settings.compactMotion = it }
-            Spacer(Modifier.height(14.dp))
-            Text("APPEARANCE", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(20.dp))
+            SectionDivider()
+            HorizonFieldLabel("APPEARANCE")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.values().forEach { mode ->
                     FilterChip(selected = settings.themeMode == mode,
-                        onClick = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); settings.themeMode = mode },
-                        label = { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }, fontSize = 12.sp) })
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            settings.themeMode = mode
+                            onThemeChanged(mode)
+                        },
+                        label = { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }, style = MeridianType.Caption) })
                 }
             }
-            Spacer(Modifier.height(18.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-            Spacer(Modifier.height(12.dp))
-            Text("VOICE ENGINE", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            val latency = diagnostics.lastLatencyMs?.let { "${it} ms" } ?: "not measured"
+            Spacer(Modifier.height(10.dp))
+            ToggleRow("Reduced motion", "Minimise animation across the app.", settings.compactMotion) {
+                settings.compactMotion = it
+                onMotionChanged(it)
+            }
+            Spacer(Modifier.height(14.dp))
+            SectionDivider()
+            HorizonFieldLabel("VOICE ASSISTANT")
+            ToggleRow("Mute voice", "Subtitles remain visible when voice is muted.",
+                settings.voiceMuted) { settings.voiceMuted = it; if (it) status = "Voice muted. Subtitles remain visible." }
+            ToggleRow("Launch visual", "Show the fluid blob on a fresh launch.",
+                settings.blobEnabled) { settings.blobEnabled = it }
+            Spacer(Modifier.height(10.dp))
+            val latency = diagnostics.lastLatencyMs?.let { "$it ms" } ?: "not measured"
             Text(
                 "Engine: ${diagnostics.engineName}\nCached lines: ${diagnostics.cachedLines}\n" +
                     "Last speech onset: $latency (${diagnostics.lastSource})\n" +
                     "On-device synthesis; no network or accounts.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, lineHeight = 18.sp
+                style = MeridianType.Caption.copy(color = MaterialTheme.colorScheme.onSurfaceVariant), lineHeight = 18.sp
             )
-            Spacer(Modifier.height(18.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-            Spacer(Modifier.height(12.dp))
-            Text("DATA", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f)) { Text("Export backup", fontSize = 12.sp) }
+            Spacer(Modifier.height(14.dp))
+            SectionDivider()
+            HorizonFieldLabel("DATA & UPDATES")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f)) { Text("Export", style = MeridianType.Caption) }
                 OutlinedButton(onClick = {
                     importLauncher.launch(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = "application/json"
                     })
-                }, modifier = Modifier.weight(1f)) { Text("Import backup", fontSize = 12.sp) }
+                }, modifier = Modifier.weight(1f)) { Text("Import", style = MeridianType.Caption) }
             }
-            Spacer(Modifier.height(12.dp))
-            Text("UPDATES", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            OutlinedButton(onClick = onCheckUpdate) { Text("Check for updates", fontSize = 12.sp) }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onCheckUpdate, modifier = Modifier.fillMaxWidth()) {
+                Text("Check for updates", style = MeridianType.Caption)
+            }
             if (status.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
-                Text(status, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                Text(status, style = MeridianType.Caption.copy(color = MaterialTheme.colorScheme.primary))
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
             Text("Meridian stores all events on this device only.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-            Spacer(Modifier.height(10.dp))
+                style = MeridianType.Caption.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+            Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Close") }
+            Spacer(Modifier.height(16.dp))
         }
     }
+}
+
+@Composable
+private fun SectionDivider() {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+    Spacer(Modifier.height(14.dp))
 }
 
 @Composable
@@ -139,9 +147,10 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text(title, style = MeridianType.BodyMedium.copy(color = MaterialTheme.colorScheme.onSurface))
+            Text(subtitle, style = MeridianType.Caption.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         }
+        Spacer(Modifier.width(10.dp))
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }

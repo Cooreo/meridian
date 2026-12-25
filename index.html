@@ -2,9 +2,19 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meridian — Your event horizon</title>
-<meta name="description" content="A formal, on-device Android event horizon built with Kotlin and Jetpack Compose.">
+<meta name="description" content="A calm, on-device Android event horizon: five temporal rings, one liquid filling bar, exact reminders and a local spoken line.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Meridian — Your event horizon">
+<meta property="og:description" content="Time is a horizon, not a grid. A formal, on-device Android calendar built with Kotlin and Jetpack Compose.">
+<meta property="og:image" content="https://cooreo.github.io/meridian/docs/assets/screens/device/03-orbit.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/site.css">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="./assets/site.js"></script>
 </head><body>
+<div class="scroll-progress" aria-hidden="true"></div>
 <header class="site"><div class="wrap nav">
   <a class="brand" href="./index.html" data-page><span class="mark" aria-hidden="true"></span>MERIDIAN</a>
   <nav class="links" aria-label="Primary">
@@ -13,29 +23,70 @@
     <a href="./design.html" data-page>Design</a>
     <a href="./download.html" data-page>Download</a>
   </nav>
-  <a class="nav-cta" href="./download.html" data-page>Get the APK</a>
+  <a class="nav-cta" href="./download.html" data-page>GET THE APK</a>
 </div></header>
 <main>
-<section class="wrap hero">
-  <div>
-    <p class="eyebrow">On-device · Android · Material 3</p>
-    <h1>Time, composed with precision.</h1>
-    <p class="lead">Meridian is a calm, formal event horizon. One continuous progress bar carries you toward what matters next; an orbit gives every commitment its place. No accounts, no analytics, no noise.</p>
+<section class="hero">
+  <canvas id="hero-orbit" aria-label="Interactive orbit of upcoming events around Now"></canvas>
+  <div class="wrap hero-content">
+    <p class="eyebrow">On-device · Android 8.0+ · Kotlin &amp; Compose</p>
+    <h1 class="hero-title">Your event <em>horizon</em>.</h1>
+    <p class="lead">Time is a horizon, not a grid. One continuous filling bar carries you toward what matters next; five luminous rings give every commitment its place. No accounts, no analytics, no noise.</p>
     <div class="row">
       <a class="btn primary" href="./download.html" data-page>Download Meridian</a>
-      <a class="btn ghost" href="./design.html" data-page>Explore the design</a>
+      <a class="btn ghost" href="./features.html" data-page>Explore the features</a>
     </div>
-    <p class="small" style="margin-top:22px">Signed APK · app.meridian.calendar · Android 8.0 and later</p>
+    <p class="small" id="hero-selection" aria-live="polite" style="margin-top:18px;min-height:18px;font-family:var(--mono);letter-spacing:.06em">Hover a node on the orbit · tap to read its interval</p>
+    <div class="hero-metrics">
+      <div><span>10 s → 10 y</span><small>Time range</small></div>
+      <div><span>5 rings</span><small>Orbital depth</small></div>
+      <div><span>0</span><small>Accounts or trackers</small></div>
+    </div>
   </div>
-  <div class="device">
-    <div class="device-bar"><span>ORBIT</span><span>09:41</span></div>
-    <div class="device-screen"><img src="./docs/assets/screens/01-orbit.png" alt="Meridian Orbit home screen showing the filling progress bar and five temporal rings" width="720" height="1440"></div>
+  <div class="hero-hint">Interactive orbit · move &amp; tap</div>
+</section>
+
+<section class="story" id="story">
+  <div class="wrap story-stage">
+    <div class="story-copy">
+      <div class="chapter reveal">
+        <p class="eyebrow">01 · The horizon</p>
+        <h2>One bar is enough.</h2>
+        <p>The whole surface fills from creation to the event instant — a liquid amber gradient with a glowing leading edge, milestone ticks and tabular countdown digits. In the final 24 hours it expands smoothly into a live h:m:s instrument. At zero it settles into a calm completed state and hands over to what comes next.</p>
+      </div>
+      <div class="chapter reveal">
+        <p class="eyebrow">02 · Five rings</p>
+        <h2>Every date has a distance.</h2>
+        <p>Now sits at the centre. Today, Week, Month, Year and Beyond form five depth rings; nodes drift inward as moments approach, scale with importance and carry category colour. Crowded sectors collapse into readable count clusters.</p>
+      </div>
+      <div class="chapter reveal">
+        <p class="eyebrow">03 · A spoken line</p>
+        <h2>Voice, without a cloud.</h2>
+        <p>On a fresh open, an audio-reactive fluid blob speaks one short line with synchronized subtitles. Speech is synthesised on your device. Tap once to dismiss; mute or change the form of address in Settings.</p>
+      </div>
+      <div class="chapter reveal">
+        <p class="eyebrow">04 · Complete control</p>
+        <h2>Quick words, exact instants.</h2>
+        <p>Type "Dentist tomorrow 15:00" and review the parsed event before saving. Pin one event to the main bar, snooze reminders from the notification, save templates, duplicate or share a countdown card, and carry everything with a JSON backup.</p>
+      </div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="phone-bar"><span>MERIDIAN · ORBIT</span><span>ANDROID</span></div>
+        <div class="phone-screen"><img src="./docs/assets/screens/device/03-orbit.png" alt="Meridian Orbit home screen captured on an Android device" width="720" height="1440" loading="lazy"></div>
+      </div>
+      <div class="story-bar" aria-label="Scroll-driven filling bar">
+        <div class="fill"></div>
+        <div class="content"><div class="label">Board review · scroll to fill the horizon</div><div class="clock">00:00:10</div></div>
+      </div>
+    </div>
   </div>
 </section>
-<section class="wrap" id="demo">
-  <div class="eyebrow">Interactive study</div>
+
+<section class="wrap" id="lab">
+  <p class="eyebrow">Interactive study</p>
   <h2>The three signatures, in motion.</h2>
-  <p class="lead">Speak a line with the audio-reactive blob, then move the slider from ten seconds to ten years to see the progress bar expand in the final 24 hours and the orbit respond.</p>
+  <p class="lead">Speak a line with the audio-reactive blob, then move the slider from ten seconds to ten years to see the filling bar expand in the final 24 hours and the orbit respond.</p>
   <div class="grid cols-3">
     <div class="demo-panel">
       <div class="demo-head"><span class="kicker">01 · VOICE BLOB</span><button class="btn ghost" id="demo-play" type="button" style="padding:7px 14px;font-size:12px">Play line</button></div>
@@ -46,26 +97,49 @@
       <div class="demo-head"><span class="kicker">02 · FILLING BAR</span><span class="chip">10 s → 10 y</span></div>
       <div class="signature-bar" id="signature-bar">
         <div class="fill" id="bar-fill"></div>
-        <div class="content"><div class="label" id="bar-title">Board review</div><div class="clock" id="bar-clock">03:12:48</div></div>
+        <div class="content"><div class="label" id="bar-title">Event horizon · time remaining</div><div class="clock" id="bar-clock">03:12:48</div></div>
       </div>
-      <div class="bar-controls"><label for="range-slider">Time horizon</label><input id="range-slider" type="range" min="0" max="1000" value="420" aria-label="Time remaining horizon"></div>
+      <div class="bar-controls"><label for="range-slider">TIME HORIZON</label><input id="range-slider" type="range" min="0" max="1000" value="420" aria-label="Time remaining horizon"></div>
       <p class="small" style="margin-top:10px">Within 24 hours the bar smoothly expands into a live h:m:s countdown.</p>
     </div>
     <div class="demo-panel">
       <div class="demo-head"><span class="kicker">03 · ORBIT</span><span class="chip">5 rings</span></div>
-      <canvas id="orbit-canvas" aria-label="Orbit view with five temporal rings"></canvas>
-      <p class="small">Now sits at the centre. Nodes move inward as dates approach; size is importance, colour is category.</p>
+      <canvas id="lab-orbit" aria-label="Orbit view with five temporal rings"></canvas>
+      <div class="chips" aria-label="Highlight category">
+        <button type="button" class="cat-chip" data-color="#6FA8C7" aria-pressed="false">Work</button>
+        <button type="button" class="cat-chip" data-color="#C9A86A" aria-pressed="false">Milestone</button>
+        <button type="button" class="cat-chip" data-color="#7FB2A8" aria-pressed="false">Travel</button>
+        <button type="button" class="cat-chip" data-color="#B08A8A" aria-pressed="false">Health</button>
+      </div>
     </div>
   </div>
 </section>
+
+<section class="wrap">
+  <p class="eyebrow">On-device screens</p>
+  <h2>Captured from a real phone.</h2>
+  <p class="lead">Genuine Android emulator captures — no mockups, no retouching.</p>
+  <div class="screens">
+    <figure><img src="./docs/assets/screens/device/03-orbit.png" alt="Orbit home" loading="lazy"><figcaption>01 · Orbit home — five rings around Now, with the filling bar above.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/04-list.png" alt="List view" loading="lazy"><figcaption>02 · List — chronological filling bars, swipe to complete or delete.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/05-month.png" alt="Month view" loading="lazy"><figcaption>03 · Month — heat intensity for busy days, selected-day bars below.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/06-settings.png" alt="Settings" loading="lazy"><figcaption>04 · Settings — form of address, theme, motion, voice and backups.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/07-editor.png" alt="Event editor" loading="lazy"><figcaption>05 · Editor — quick add from text, quick date chips and live preview.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/01-voice.png" alt="Voice blob" loading="lazy"><figcaption>06 · Voice — audio-reactive fluid blob with synchronized subtitles.</figcaption></figure>
+  </div>
+</section>
+
 <section class="wrap">
   <div class="grid cols-3">
-    <div class="card"><div class="kicker">PRIVACY</div><h3>Entirely on your device</h3><p>Events, settings and generated speech cache stay local. The app has no accounts, analytics or ads.</p></div>
-    <div class="card"><div class="kicker">PRECISION</div><h3>Exact to the second</h3><p>Reminders from ten seconds away, re-armed after reboot and time-zone changes, with correct DST and leap-year handling.</p></div>
+    <div class="card"><div class="kicker">PRIVACY</div><h3>Entirely on your device</h3><p>Events, templates, settings and the generated speech cache stay local. No accounts, analytics or ads.</p></div>
+    <div class="card"><div class="kicker">PRECISION</div><h3>Exact to the second</h3><p>Reminders from ten seconds away, re-armed after reboot and time-zone changes, with correct DST, leap-year and snooze handling.</p></div>
     <div class="card"><div class="kicker">CONTINUITY</div><h3>Updates that keep your data</h3><p>One permanent package ID and one release signing key. In-app updates verify signature and version before installation.</p></div>
+  </div>
+  <div class="row" style="margin-top:36px">
+    <a class="btn primary" href="./download.html" data-page>Install Meridian</a>
+    <a class="btn ghost" href="./design.html" data-page>Read the design notes</a>
   </div>
 </section>
 </main>
-<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./download.html" data-page>Download</a> · <a href="./README.md">Repository</a></span></div></footer>
-<script src="./assets/site.js" defer></script>
+<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./download.html" data-page>Download</a> · <a href="https://github.com/Cooreo/meridian" target="_blank" rel="noopener">Repository</a></span></div></footer>
 </body></html>

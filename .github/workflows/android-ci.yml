@@ -1,0 +1,159 @@
+name: Android build and emulator smoke
+on:
+  push:
+    branches: ['arena/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  build-and-launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug and release APKs
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            gradle :app:assembleDebug :app:assembleRelease -PciReleaseDebugSigning --stacktrace 2>&1 | tee ci-build.log
+            code=${PIPESTATUS[0]}
+            [ "$code" -eq 0 ] && exit 0
+            echo "Build attempt $attempt failed; retrying (transient mirror 429 possible)..."
+            sleep 15
+          done
+          exit "$code"
+      - name: Run JVM unit tests
+        run: |
+          set +e
+          gradle :app:testDebugUnitTest --stacktrace 2>&1 | tee ci-test.log
+          exit ${PIPESTATUS[0]}
+      - name: Install emulator and image
+        run: |
+          set -euxo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          which sdkmanager avdmanager adb
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "emulator" "system-images;android-34;google_apis;x86_64" >/dev/null 2>&1
+          which emulator
+          mkdir -p "$HOME/.android/avd/smoke.avd"
+          cat > "$HOME/.android/avd/smoke.ini" <<AVDEOF
+          path=$HOME/.android/avd/smoke.avd
+          target=android-34
+          abi.type=x86_64
+          image.sysdir.1=system-images/android-34/google_apis/x86_64/
+          AVDEOF
+          cat > "$HOME/.android/avd/smoke.avd/config.ini" <<AVDEOF
+          image.sysdir.1=system-images/android-34/google_apis/x86_64/
+          hw.cpu.arch=x86_64
+          hw.keyboard=yes
+          hw.ramSize=2048
+          disk.dataPartition.size=2048M
+          hw.lcd.width=1080
+          hw.lcd.height=2160
+          hw.lcd.density=420
+          avd.ini.displayname=smoke
+          AVDEOF
+          cat "$HOME/.android/avd/smoke.ini" "$HOME/.android/avd/smoke.avd/config.ini"
+          emulator -list-avds | tee ci-sdk.log
+          ls -la "$ANDROID_HOME/system-images/android-34/google_apis/x86_64/system.img" | tee -a ci-sdk.log
+      - name: AVD boot diagnostics and manual launch smoke
+        run: |
+          set -x
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          echo "SDK=$ANDROID_HOME"
+          sudo chown "$USER" /dev/kvm 2>/dev/null || sudo chmod 666 /dev/kvm 2>/dev/null || true
+          ls -la "$ANDROID_HOME/platforms" || true
+          ls -la "$ANDROID_HOME/system-images" || true
+          sdkmanager --list_installed || true
+          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force || true
+          mkdir -p artifacts
+          timeout 300 emulator -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -verbose > artifacts/emulator-boot.log 2>&1 &
+          EMUPID=$!
+          for i in $(seq 1 90); do
+            BOOT=$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$BOOT" = "1" ] && break
+            if ! kill -0 $EMUPID 2>/dev/null; then echo "EMULATOR DIED at poll $i"; break; fi
+            sleep 2
+          done
+          echo "BOOT_COMPLETED=${BOOT:-unset} after ${i} polls"
+          adb devices -l
+          echo "=== emulator-boot.log ==="
+          tail -n 40 artifacts/emulator-boot.log
+          if [ "${BOOT:-}" != "1" ]; then
+            echo "=== KVM/CPU CHECK ==="
+            ls -la /dev/kvm 2>&1 || true
+            lscpu | grep -i virt || true
+            echo "=== EMULATOR EXIT ==="
+            wait $EMUPID 2>/dev/null || true
+            echo "EMULATOR EXIT CODE=$?"
+          fi
+          timeout 120 bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
+          RESULT=${PIPESTATUS[0]}
+          if [ "$RESULT" -eq 0 ]; then
+            timeout 300 python3 scripts/capture_screens.py 2>&1 | tee ci-screens.log || true
+          fi
+          kill $EMUPID 2>/dev/null || true
+          echo "SMOKE RESULT=$RESULT"
+          exit "$RESULT"
+      - name: Website quality pass
+        run: python3 scripts/site_check.py 2>&1 | tee ci-site.log
+      - name: Commit real device screenshots
+        if: success() && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/screens/device docs/assets/screens/web
+          if ! git diff --cached --quiet; then
+            git commit -m "CI: capture real Android device screenshots"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+      - name: Publish diagnostics
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## CI run ${{ github.run_id }} — ${{ job.status }}"
+            ls -la artifacts/ ci-*.log 2>&1 || true
+            for f in ci-sdk.log ci-build.log ci-test.log ci-emulator.log ci-screens.log ci-site.log artifacts/emulator-boot.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
+              if [ -f "$f" ]; then
+                echo "### $f"
+                echo '```'
+                if [[ "$f" == *logcat* ]]; then
+                  { grep -n -A35 -B3 "FATAL EXCEPTION\|AndroidRuntime" "$f" | head -n 100; echo "--- tail ---"; tail -n 20 "$f"; }
+                else
+                  { grep -nE "Caused by:|What went wrong|Execution failed|error:|^e: |FAILURE:|FAILED|Exception|EMULATOR|BOOT_COMPLETED" "$f" | head -n 25; echo "--- tail ---"; tail -n 60 "$f"; }
+                fi
+                echo '```'
+              fi
+            done
+            for f in app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+              if [ -f "$f" ]; then
+                echo "### $f"
+                echo '```'
+                grep -n -A12 "<failure" "$f" | head -n 60
+                echo '```'
+              fi
+            done
+          } > ci-report.md
+          gh issue comment 5 --body-file ci-report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meridian-ci-artifacts
+          path: |
+            artifacts/
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
+            app/build/reports/tests/
+          if-no-files-found: ignore

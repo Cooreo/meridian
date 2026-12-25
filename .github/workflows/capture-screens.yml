@@ -1,0 +1,55 @@
+name: Capture real device screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: |
+          for attempt in 1 2 3; do
+            gradle :app:assembleDebug --stacktrace && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: Start API 34 emulator
+        run: |
+          set -euxo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "emulator" "system-images;android-34;google_apis;x86_64" >/dev/null 2>&1
+          mkdir -p "$HOME/.android/avd/smoke.avd"
+          printf 'path=%s/.android/avd/smoke.avd\ntarget=android-34\nabi.type=x86_64\nimage.sysdir.1=system-images/android-34/google_apis/x86_64/\n' "$HOME" > "$HOME/.android/avd/smoke.ini"
+          printf 'image.sysdir.1=system-images/android-34/google_apis/x86_64/\nhw.cpu.arch=x86_64\nhw.keyboard=yes\nhw.ramSize=2048\ndisk.dataPartition.size=2048M\navd.ini.displayname=smoke\n' > "$HOME/.android/avd/smoke.avd/config.ini"
+          sudo chown "$USER" /dev/kvm 2>/dev/null || sudo chmod 666 /dev/kvm 2>/dev/null || true
+          timeout 600 emulator -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -verbose > /tmp/emulator.log 2>&1 &
+          for i in $(seq 1 90); do
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && exit 0
+            sleep 2
+          done
+          tail -n 60 /tmp/emulator.log
+          exit 1
+      - name: Capture screens
+        run: python3 scripts/capture_screens.py
+      - name: Commit device screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/screens/device
+          if ! git diff --cached --quiet; then
+            git commit -m "CI: capture real Android device screenshots"
+            git push origin HEAD:${{ github.ref_name }}
+          fi

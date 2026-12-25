@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Meridian" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/navy</item>
-        <item name="android:statusBarColor">@color/navy</item>
-        <item name="android:navigationBarColor">@color/navy</item>
+        <item name="android:windowBackground">@color/horizon_void</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
-    <color name="navy">#0B1628</color>
+    <style name="Theme.Meridian.Splash" parent="Theme.Meridian" />
+    <color name="horizon_void">#08090C</color>
+    <color name="horizon_surface">#111318</color>
+    <color name="horizon_amber">#E9A24B</color>
+    <color name="horizon_amber_bright">#FFC97A</color>
+    <color name="horizon_ivory">#F3EFE6</color>
+    <color name="horizon_muted">#9D988E</color>
+    <color name="horizon_hairline">#292D36</color>
 </resources>

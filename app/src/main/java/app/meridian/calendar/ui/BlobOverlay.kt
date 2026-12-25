@@ -5,14 +5,18 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,8 +24,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,21 +34,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.meridian.calendar.voice.VoiceLine
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Fluid voice blob. The radius is modulated by the live audio amplitude from the
- * TTS playback session (with a deterministic speech envelope fallback).
- * Dismiss with a single tap; no confirmation and no blocking of subsequent input.
+ * Fluid voice blob. Radius is modulated by live audio amplitude from the TTS
+ * playback session (with a deterministic speech envelope fallback). Dismiss
+ * with a tap or the close chip; never blocks subsequent input.
  */
 @Composable
 fun BlobOverlay(
@@ -54,12 +55,11 @@ fun BlobOverlay(
 ) {
     val motionMs = rememberMotionMs()
     val appear = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { appear.animateTo(1f, animationSpec = tween(if (motionMs == 0) 0 else 260)) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, animationSpec = tween(if (motionMs == 0) 0 else 320)) }
     BackHandler(onBack = onDismiss)
 
     var subtitle by remember(line) { mutableStateOf(line.subtitle) }
     LaunchedEffect(line) {
-        // Synchronize subtitle reveal with the opening of the spoken line.
         subtitle = ""
         delay(if (motionMs == 0) 0 else 90)
         subtitle = line.subtitle
@@ -68,91 +68,115 @@ fun BlobOverlay(
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.78f))
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.86f))
             .pointerInput(Unit) { detectTapGestures { onDismiss() } }
     ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(120.dp))
-            Canvas(Modifier.fillMaxWidth().height(300.dp)) {
+            Spacer(Modifier.height(104.dp))
+            Canvas(Modifier.fillMaxWidth().height(320.dp)) {
                 val cx = size.width / 2f
                 val cy = size.height / 2f
-                val base = minOf(size.width, size.height) * 0.27f * appear.value
+                // Strictly positive radii: Android RadialGradient throws on radius <= 0.
+                val base = (minOf(size.width, size.height) * 0.27f * appear.value.coerceIn(0.01f, 1f))
+                    .coerceAtLeast(1f)
                 val t = System.nanoTime() / 1_000_000_000f
-                val motionScale = if (motionMs == 0) 0.15f else 1f
-                val energy = (amplitude.coerceIn(0f, 1f) * 0.24f + 0.04f) * motionScale
-                val glow = Brush.radialGradient(
-                    listOf(
-                        MeridianColors.Accent.copy(alpha = 0.20f + amplitude * 0.20f),
-                        Color.Transparent
-                    ), center = Offset(cx, cy), radius = base * 2.3f
-                )
-                drawCircle(brush = glow, radius = base * 2.3f, center = Offset(cx, cy))
+                val motionScale = if (motionMs == 0) 0.12f else 1f
+                val energy = (amplitude.coerceIn(0f, 1f) * 0.28f + 0.03f) * motionScale
+
+                val glowRadius = (base * 2.7f).coerceAtLeast(1f)
                 drawCircle(
-                    color = MeridianColors.Accent.copy(alpha = 0.18f),
-                    radius = base * 1.42f, center = Offset(cx, cy),
-                    style = Stroke(width = 1.2.dp.toPx())
+                    brush = Brush.radialGradient(
+                        listOf(
+                            MeridianColors.Amber.copy(alpha = 0.22f + amplitude * 0.18f),
+                            MeridianColors.Amber.copy(alpha = 0.06f),
+                            Color.Transparent
+                        ), center = Offset(cx, cy), radius = glowRadius
+                    ),
+                    radius = glowRadius, center = Offset(cx, cy)
                 )
                 drawCircle(
-                    color = MeridianColors.Accent.copy(alpha = 0.10f),
-                    radius = base * 1.72f, center = Offset(cx, cy),
-                    style = Stroke(width = 1.dp.toPx())
+                    color = MeridianColors.Amber.copy(alpha = 0.16f),
+                    radius = base * 1.44f, center = Offset(cx, cy), style = Stroke(width = 1.2.dp.toPx())
                 )
-                val points = 48
-                val path = Path()
-                val coordinates = Array(points) { i ->
-                    val angle = 2f * PI.toFloat() * i / points
-                    val wave =
-                        sin(angle * 3f + t * 1.4f) * 0.055f +
-                        cos(angle * 5f - t * 1.9f) * 0.038f +
-                        sin(angle * 7f + t * 2.6f) * 0.020f
-                    val r = base * (1f + wave * (0.5f + amplitude * 1.5f) * motionScale + energy * sin(angle * 2f + t * 3f))
-                    Offset(cx + cos(angle) * r, cy + sin(angle) * r)
-                }
-                // Smooth closed Catmull-Rom approximation via quadratic midpoints.
-                val firstMid = Offset(
-                    (coordinates[points - 1].x + coordinates[0].x) / 2f,
-                    (coordinates[points - 1].y + coordinates[0].y) / 2f
+                drawCircle(
+                    color = MeridianColors.Blue.copy(alpha = 0.11f),
+                    radius = base * 1.78f, center = Offset(cx, cy), style = Stroke(width = 1.dp.toPx())
                 )
-                path.moveTo(firstMid.x, firstMid.y)
-                for (i in 0 until points) {
-                    val cur = coordinates[i]
-                    val next = coordinates[(i + 1) % points]
-                    path.quadraticTo(cur.x, cur.y, (cur.x + next.x) / 2f, (cur.y + next.y) / 2f)
+                // Orbiting light specks.
+                listOf(0f, 2.1f, 4.2f).forEachIndexed { i, offset ->
+                    val a = t * (0.35f + i * 0.1f) * motionScale + offset
+                    val rr = base * (1.44f + i * 0.17f)
+                    drawCircle(
+                        color = if (i == 1) MeridianColors.Blue else MeridianColors.AmberBright,
+                        radius = (3f + amplitude * 3f).coerceAtLeast(1f),
+                        center = Offset(cx + cos(a) * rr, cy + sin(a) * rr)
+                    )
                 }
-                path.close()
+
+                val points = 56
+                fun fluidPath(phase: Float, amplitudeFactor: Float): Path {
+                    val coords = Array(points) { i ->
+                        val angle = 2f * PI.toFloat() * i / points
+                        val wave =
+                            sin(angle * 3f + t * 1.3f + phase) * 0.055f +
+                            cos(angle * 5f - t * 1.8f + phase) * 0.036f +
+                            sin(angle * 7f + t * 2.4f) * 0.022f +
+                            cos(angle * 2f - t * 0.9f) * 0.025f
+                        val r = base * (1f + wave * (0.55f + amplitude * 1.7f) * motionScale * amplitudeFactor +
+                            energy * sin(angle * 2f + t * 3f) * amplitudeFactor)
+                        Offset(cx + cos(angle) * r, cy + sin(angle) * r)
+                    }
+                    val path = Path()
+                    val firstMid = Offset(
+                        (coords[points - 1].x + coords[0].x) / 2f,
+                        (coords[points - 1].y + coords[0].y) / 2f
+                    )
+                    path.moveTo(firstMid.x, firstMid.y)
+                    for (i in 0 until points) {
+                        val cur = coords[i]
+                        val next = coords[(i + 1) % points]
+                        path.quadraticTo(cur.x, cur.y, (cur.x + next.x) / 2f, (cur.y + next.y) / 2f)
+                    }
+                    path.close()
+                    return path
+                }
+                val outer = fluidPath(1.1f, 0.65f)
+                drawPath(outer, color = MeridianColors.Amber.copy(alpha = 0.12f))
+                drawPath(outer, color = MeridianColors.Amber.copy(alpha = 0.32f), style = Stroke(width = 1.dp.toPx()))
+                val main = fluidPath(0f, 1f)
                 drawPath(
-                    path = path,
+                    path = main,
                     brush = Brush.linearGradient(
                         listOf(
-                            MeridianColors.Accent.copy(alpha = 0.30f),
-                            MeridianColors.GraphiteLight.copy(alpha = 0.92f),
-                            MeridianColors.Navy.copy(alpha = 0.95f)
+                            MeridianColors.Amber.copy(alpha = 0.42f),
+                            MeridianColors.SurfaceElevated.copy(alpha = 0.95f),
+                            MeridianColors.Void.copy(alpha = 0.98f)
                         ),
                         start = Offset(cx - base, cy - base), end = Offset(cx + base, cy + base)
                     )
                 )
-                drawPath(path, color = MeridianColors.Accent.copy(alpha = 0.65f), style = Stroke(width = 1.6.dp.toPx()))
+                drawPath(main, color = MeridianColors.AmberBright.copy(alpha = 0.72f), style = Stroke(width = 1.8.dp.toPx()))
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
             Text(
                 text = subtitle,
-                color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Normal,
-                textAlign = TextAlign.Center,
-                lineHeight = 25.sp,
+                style = MeridianType.Title.copy(color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center),
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(36.dp))
-            Text(
-                text = "Tap to continue",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp,
-                letterSpacing = 1.4.sp
-            )
+            Spacer(Modifier.height(28.dp))
+            Row(
+                Modifier
+                    .clickable { onDismiss() }
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 18.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Tap anywhere to continue", style = MeridianType.Eyebrow.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+            }
         }
     }
 }
