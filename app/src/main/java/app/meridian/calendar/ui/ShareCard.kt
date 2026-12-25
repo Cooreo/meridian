@@ -35,7 +35,7 @@ object ShareCard {
         // Ambient horizon glow and orbital rings.
         c.drawPaint(Paint().apply {
             shader = RadialGradient(w / 2f, 420f, 10f, w / 2f, 420f, 700f,
-                intArrayOf(Color.parseColor("#2A1B0B"), Color.TRANSPARENT), floatArrayOf(0f, 1f),
+                longArrayOf(Color.parseColor("#2A1B0B").toLong(), Color.TRANSPARENT.toLong()), floatArrayOf(0f, 1f),
                 Shader.TileMode.CLAMP)
         })
         val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

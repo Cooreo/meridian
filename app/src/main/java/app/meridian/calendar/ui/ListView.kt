@@ -167,7 +167,7 @@ private fun SwipeEventRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.width(110.dp).fillMaxWidth().height(62.dp)
+                Modifier.width(110.dp).height(62.dp)
                     .clip(RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp))
                     .background(MeridianColors.AmberInk.copy(alpha = 0.85f))
                     .clickable {

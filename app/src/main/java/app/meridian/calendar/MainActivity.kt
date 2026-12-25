@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
 
     private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationGranted = granted
-        if (granted) ReminderScheduler.rescheduleAll(this)
+        if (granted) ReminderScheduler.rescheduleAll(this@MainActivity)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -377,7 +377,7 @@ class MainActivity : ComponentActivity() {
                         IconButton(onClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             app.tts.stop()
-                            val line = VoiceLines.forLaunch(now, next, settings)
+                            val line = VoiceLines.forLaunch(now, next?.first, settings)
                             pendingLine = line
                             if (!settings.voiceMuted) {
                                 app.tts.play(line, onAmplitude = { amplitude = it }, onFinish = { amplitude = 0f })

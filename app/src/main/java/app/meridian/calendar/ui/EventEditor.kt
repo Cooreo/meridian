@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.meridian.calendar.model.Category
 import app.meridian.calendar.model.MeridianEvent
 import app.meridian.calendar.model.QuickAddParser
@@ -277,5 +278,5 @@ fun HorizonFieldLabel(label: String) {
 
 @Composable
 private fun quickEntry(label: String, target: Long, onSelect: (Long) -> Unit) {
-    FilterChip(selected = false, onClick = onSelect, label = { Text(label, style = MeridianType.Caption) })
+    FilterChip(selected = false, onClick = { onSelect(target) }, label = { Text(label, style = MeridianType.Caption) })
 }

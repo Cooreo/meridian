@@ -72,7 +72,7 @@ fun FillingBar(
     val delta = occurrence - now
     val completed = delta <= 0L
     val expanded = delta in 1..EXPANSION_WINDOW_MS
-    val ramp = if (completed) 1f else ((EXPANSION_WINDOW_MS + EXPANSION_RAMP_MS - delta).toFloat() /
+    val ramp = if (completed) 1f else ((EXPANSION_WINDOW_MS - delta).toFloat() /
         EXPANSION_RAMP_MS.toFloat()).coerceIn(0f, 1f)
     val targetHeight = if (motionMs == 0) (if (expanded) 126.dp else 62.dp)
                        else 62.dp + (64.dp * ramp)

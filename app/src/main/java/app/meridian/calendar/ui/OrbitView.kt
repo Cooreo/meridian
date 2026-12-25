@@ -110,7 +110,7 @@ fun OrbitView(
             val a = Math.toRadians((kotlin.math.atan2(node.y.toDouble(), node.x.toDouble()) * 180.0 / Math.PI +
                 sin(phase * Math.PI * 2 + node.events.first().id.hashCode() % 7) * 4.5).toDouble())
             val radNorm = kotlin.math.hypot(node.x.toDouble(), node.y.toDouble()).toFloat()
-            node to Offset(cx + cos(a) * maxR * radNorm, cy + sin(a) * maxR * radNorm)
+            node to Offset((cx + cos(a) * maxR * radNorm).toFloat(), (cy + sin(a) * maxR * radNorm).toFloat())
         }
         return maxR to placed
     }
@@ -120,7 +120,7 @@ fun OrbitView(
             .fillMaxSize()
             .padding(8.dp)
             .pointerInput(Unit) {
-                detectTransformGestures { _, _, zoomChange, _, _ ->
+                detectTransformGestures { _, _, zoomChange, _ ->
                     val next = (zoom.value * zoomChange).coerceIn(0.7f, 1.85f)
                     scope.launch { zoom.snapTo(next) }
                 }
@@ -131,7 +131,7 @@ fun OrbitView(
                         scope.launch { zoom.animateTo(1f, tween(if (motionMs == 0) 0 else 260)) }
                     }
                 ) { tap ->
-                    val (_, placed) = positions(size.width, size.height, zoom.value)
+                    val (_, placed) = positions(size.width.toFloat(), size.height.toFloat(), zoom.value)
                     val hit = placed.firstOrNull { (node, pos) ->
                         val r = max(node.radiusDp * density.density + 12.dp.toPx(), 30.dp.toPx())
                         (tap.x - pos.x) * (tap.x - pos.x) + (tap.y - pos.y) * (tap.y - pos.y) <= r * r
