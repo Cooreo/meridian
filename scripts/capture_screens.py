@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Drive the Meridian debug build on an emulator and capture real device screenshots.
 
-Run under GitHub Actions where adb, an API 34 x86_64 AVD, and the debug APK exist.
-Uses uiautomator hierarchy dumps to locate UI elements by their text, so taps do
-not depend on hardcoded pixel coordinates.
+Uses uiautomator hierarchy dumps to locate UI elements by text, with coordinate
+fallbacks for Compose elements that are partially off screen.
 """
 import os
 import re
@@ -17,11 +16,20 @@ XML = "/sdcard/window.xml"
 
 
 def adb(*args, check=True):
-    cmd = ["adb", *args]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(["adb", *args], capture_output=True, text=True)
     if check and r.returncode != 0:
-        raise RuntimeError(" ".join(cmd) + "\n" + r.stdout + r.stderr)
+        raise RuntimeError(" ".join(cmd_str(args)) + "\n" + r.stdout + r.stderr)
     return r.stdout.strip()
+
+
+def cmd_str(args):
+    return ["adb"] + list(args)
+
+
+def screen_size():
+    raw = adb("shell", "wm", "size")
+    m = re.search(r"(\d+)x(\d+)", raw)
+    return (int(m.group(1)), int(m.group(2))) if m else (1080, 2160)
 
 
 def wait_boot():
@@ -33,63 +41,59 @@ def wait_boot():
 
 
 def dump():
-    last = ""
-    for _ in range(16):
+    for _ in range(14):
         adb("shell", "uiautomator", "dump", XML, check=False)
-        last = adb("shell", "cat", XML, check=False)
-        if "<hierarchy" in last and "</hierarchy>" in last:
-            return last
-        time.sleep(0.5)
-    print("UI DUMP FAILED:", last[:300], flush=True)
+        out = adb("shell", "cat", XML, check=False)
+        if "<hierarchy" in out and "</hierarchy>" in out:
+            return out
+        time.sleep(0.4)
     return ""
 
 
-def find(xml, text, exact=False, contains=False):
-    """Return (x, y, bounds) for the first node whose text/content-desc matches."""
+def find(xml, text, exact=False):
     for node in re.finditer(r"<node\b([^>]+)/?>", xml):
         attrs = dict(re.findall(r'(\w[\w:-]*)="([^"]*)"', node.group(1)))
-        label = attrs.get("text", "")
-        desc = attrs.get("content-desc", "")
-        candidates = [label, desc]
-        ok = any(
-            (c == text if exact else text.lower() in c.lower()) if contains else (c == text)
-            for c in candidates
-        )
+        labels = [attrs.get("text", ""), attrs.get("content-desc", "")]
+        ok = any((c == text if exact else text.lower() in c.lower()) for c in labels)
         if ok and attrs.get("bounds"):
             m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", attrs["bounds"])
             if m:
                 x1, y1, x2, y2 = map(int, m.groups())
                 if x2 > x1 and y2 > y1:
-                    return (x1 + x2) // 2, (y1 + y2) // 2, attrs["bounds"]
+                    return (x1 + x2) // 2, (y1 + y2) // 2
     return None
 
 
-def tap_text(text, timeout=8, exact=False, contains=False):
+def tap_xy(x, y):
+    adb("shell", "input", "tap", str(int(x)), str(int(y)))
+    time.sleep(0.55)
+
+
+def tap_text(text, timeout=8, exact=False):
     end = time.time() + timeout
     while time.time() < end:
-        xml = dump()
-        hit = find(xml, text, exact=exact, contains=contains)
+        hit = find(dump(), text, exact=exact)
         if hit:
-            adb("shell", "input", "tap", str(hit[0]), str(hit[1]))
-            time.sleep(0.6)
+            tap_xy(*hit)
             return hit
-        time.sleep(0.35)
-    raise RuntimeError("UI element not found: " + text)
+        time.sleep(0.3)
+    return None
 
 
-def tap_xy(x, y):
-    adb("shell", "input", "tap", str(x), str(y))
-    time.sleep(0.6)
+def swipe_up():
+    w, h = screen_size()
+    adb("shell", "input", "swipe", str(w // 2), str(int(h * 0.82)), str(w // 2), str(int(h * 0.28)), "260")
+    time.sleep(0.55)
 
 
 def type_text(text):
     adb("shell", "input", "text", text.replace(" ", "%s"))
-    time.sleep(0.4)
+    time.sleep(0.35)
 
 
 def back():
     adb("shell", "input", "keyevent", "4")
-    time.sleep(0.6)
+    time.sleep(0.5)
 
 
 def shot(name):
@@ -100,29 +104,40 @@ def shot(name):
     print("CAPTURED", dest, os.path.getsize(dest), "bytes", flush=True)
 
 
-def add_event(quick_text):
-    tap_text("+")  # FloatingActionButton content text
-    time.sleep(0.4)
-    # First editable field is the quick-add field.
+def first_edit_text():
     xml = dump()
-    nodes = [n for n in re.finditer(r'<node\b([^>]+)/?>', xml)
-             if 'class="android.widget.EditText"' in n.group(0)]
-    if not nodes:
+    for n in re.finditer(r'<node\b([^>]+)/?>', xml):
+        if 'class="android.widget.EditText"' not in n.group(0):
+            continue
+        attrs = dict(re.findall(r'(\w[\w:-]*)="([^"]*)"', n.group(1)))
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", attrs.get("bounds", ""))
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            return (x1 + x2) // 2, (y1 + y2) // 2
+    return None
+
+
+def add_event(quick_text):
+    w, h = screen_size()
+    if not tap_text("+", timeout=3, exact=True):
+        tap_xy(w - 110, h - 110)  # FloatingActionButton
+    time.sleep(0.5)
+    field = first_edit_text()
+    if not field:
         raise RuntimeError("Quick add field not found")
-    attrs = dict(re.findall(r'(\w[\w:-]*)="([^"]*)"', nodes[0].group(1)))
-    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", attrs["bounds"])
-    x1, y1, x2, y2 = map(int, m.groups())
-    tap_xy((x1 + x2) // 2, (y1 + y2) // 2)
+    tap_xy(*field)
     type_text(quick_text)
-    tap_text("Apply")
-    tap_text("Save event")
+    if not tap_text("Apply", timeout=5):
+        raise RuntimeError("Apply button not found")
+    if not tap_text("Save event", timeout=4):
+        swipe_up()
+        if not tap_text("Save event", timeout=4):
+            raise RuntimeError("Save event button not found")
     time.sleep(0.5)
 
 
 def main():
     wait_boot()
-    # Disable system and app motion (rememberMotionMs honours animator_duration_scale)
-    # so uiautomator can reach idle and captures are crisp.
     for key in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         adb("shell", "settings", "put", "global", key, "0", check=False)
     adb("shell", "cmd", "uimode", "night", "yes", check=False)
@@ -132,23 +147,19 @@ def main():
     adb("shell", "am", "start", "-n", PKG + "/.MainActivity")
     time.sleep(5)
 
-    shot("01-voice.png")
-    try:
-        tap_text("Tap anywhere to continue", timeout=10)
-    except Exception as e:
-        print("VOICE DISMISS SKIP", e, flush=True)
-        raw = adb("shell", "wm", "size")
-        m = re.search(r"(\d+)x(\d+)", raw)
-        w, h = (int(m.group(1)), int(m.group(2))) if m else (1080, 2160)
-        tap_xy(w // 2, h // 2)
-        time.sleep(0.5)
-        tap_xy(w // 2, h // 2)
-    time.sleep(0.8)
+    w, h = screen_size()
     shot("02-onboarding.png")
-    tap_text("Continue", timeout=15)
-    time.sleep(1.5)
+    # Onboarding is a ModalBottomSheet above the voice overlay: dismiss it first.
+    if not tap_text("Continue", timeout=10):
+        swipe_up()
+        tap_text("Continue", timeout=8)
+    time.sleep(0.8)
 
-    # Seed a realistic spread of events through the quick-add parser.
+    shot("01-voice.png")
+    if not tap_text("Tap anywhere to continue", timeout=6):
+        tap_xy(w // 2, int(h * 0.45))
+    time.sleep(0.6)
+
     for line in [
         "Board review in 2 hours",
         "Dentist tomorrow 15:00",
@@ -162,39 +173,33 @@ def main():
             print("SEED SKIP", line, e, flush=True)
             back()
             back()
+
     adb("shell", "am", "force-stop", PKG)
     adb("shell", "am", "start", "-n", PKG + "/.MainActivity")
     time.sleep(4)
+    # Suppress the second-launch greeting for clean view captures.
+    if find(dump(), "Tap anywhere to continue") or find(dump(), "Good "):
+        if not tap_text("Tap anywhere to continue", timeout=4):
+            tap_xy(w // 2, int(h * 0.45))
+        time.sleep(0.5)
 
     shot("03-orbit.png")
-    try:
-        tap_text("List", exact=True)
-        time.sleep(0.8)
-        shot("04-list.png")
-    except Exception as e:
-        print("LIST SKIP", e, flush=True)
-    try:
-        tap_text("Month", exact=True)
-        time.sleep(0.8)
-        shot("05-month.png")
-    except Exception as e:
-        print("MONTH SKIP", e, flush=True)
-    try:
-        tap_text("Orbit", exact=True)
-        time.sleep(0.6)
-        tap_text("Settings", exact=True)
-        time.sleep(0.8)
+    for label, name in [("List", "04-list.png"), ("Month", "05-month.png")]:
+        if tap_text(label, timeout=6, exact=True):
+            time.sleep(0.7)
+            shot(name)
+        else:
+            print("VIEW SKIP", label, flush=True)
+    if tap_text("Orbit", timeout=6, exact=True) and tap_text("Settings", timeout=6):
+        time.sleep(0.7)
         shot("06-settings.png")
-    except Exception as e:
-        print("SETTINGS SKIP", e, flush=True)
-    try:
-        back()
-        time.sleep(0.5)
-        tap_text("+")
-        time.sleep(0.8)
-        shot("07-editor.png")
-    except Exception as e:
-        print("EDITOR SKIP", e, flush=True)
+    else:
+        print("SETTINGS SKIP", flush=True)
+    back()
+    if not tap_text("+", timeout=3, exact=True):
+        tap_xy(w - 110, h - 110)
+    time.sleep(0.7)
+    shot("07-editor.png")
     print("SCREEN CAPTURE COMPLETE", flush=True)
 
 
