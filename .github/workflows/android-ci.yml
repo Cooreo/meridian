@@ -37,14 +37,19 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Install emulator and image
         run: |
-          sdkmanager --install "emulator" "system-images;android-34;google_apis;x86_64" 2>&1 | tee ci-sdk.log
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          which sdkmanager avdmanager emulator adb
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" 2>&1 | tee ci-sdk.log
           echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force 2>&1 | tee -a ci-sdk.log
+          ls -la "$ANDROID_HOME/system-images/android-34/google_apis/x86_64" | tee -a ci-sdk.log
       - name: AVD boot diagnostics and manual launch smoke
         run: |
           set -x
-          export ANDROID_HOME=$ANDROID_HOME
           export ANDROID_SDK_ROOT=$ANDROID_HOME
-          export PATH=$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           echo "SDK=$ANDROID_HOME"
           ls -la "$ANDROID_HOME/system-images" || true
           sdkmanager --list_installed || true
@@ -67,21 +72,6 @@ jobs:
           kill $EMUPID 2>/dev/null || true
           echo "SMOKE RESULT=$RESULT"
           exit "$RESULT"
-      - name: Emulator launch smoke (managed runner)
-        if: false
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          disable-animations: false
-          emulator-boot-timeout: 300
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            echo "EMULATOR SCRIPT START $(date -u)"
-            bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
-            echo "EMULATOR SCRIPT EXIT ${PIPESTATUS[0]} $(date -u)"
-            exit ${PIPESTATUS[0]}
       - name: Publish diagnostics
         if: always()
         env:
