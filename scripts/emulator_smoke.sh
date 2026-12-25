@@ -12,6 +12,10 @@ fail() {
   adb logcat -d > artifacts/fail-logcat.txt
   echo "=== CRASH EXCERPT ==="
   grep -n -A35 -B3 "FATAL EXCEPTION" artifacts/fail-logcat.txt | head -n 80 || true
+  echo "=== FILTERED LOGCAT ==="
+  grep -iE "meridian|AndroidRuntime|FATAL|ActivityTaskManager|Force finishing|has died|Killing" artifacts/fail-logcat.txt | tail -n 60 || true
+  echo "=== PROCESSES ==="
+  adb shell ps -A | grep -i meridian || true
   exit 1
 }
 
@@ -23,6 +27,7 @@ adb shell am force-stop "$PKG" || true
 echo "=== Launching debug ==="
 adb shell am start -W -n "$ACT" || fail "debug am start"
 sleep 6
+adb shell ps -A | grep -i meridian || true
 adb logcat -d > artifacts/logcat-debug.txt
 adb exec-out screencap -p > artifacts/screen-debug.png
 adb shell pidof "$PKG" >/dev/null || fail "debug process not alive"
