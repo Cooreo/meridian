@@ -33,12 +33,14 @@ def wait_boot():
 
 
 def dump():
-    for _ in range(12):
+    last = ""
+    for _ in range(16):
         adb("shell", "uiautomator", "dump", XML, check=False)
-        out = adb("shell", "cat", XML, check=False)
-        if "<hierarchy" in out and "</hierarchy>" in out:
-            return out
+        last = adb("shell", "cat", XML, check=False)
+        if "<hierarchy" in last and "</hierarchy>" in last:
+            return last
         time.sleep(0.5)
+    print("UI DUMP FAILED:", last[:300], flush=True)
     return ""
 
 
@@ -119,18 +121,28 @@ def add_event(quick_text):
 
 def main():
     wait_boot()
+    # Disable system and app motion (rememberMotionMs honours animator_duration_scale)
+    # so uiautomator can reach idle and captures are crisp.
+    for key in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        adb("shell", "settings", "put", "global", key, "0", check=False)
+    adb("shell", "cmd", "uimode", "night", "yes", check=False)
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS", check=False)
     adb("shell", "am", "force-stop", PKG)
     adb("install", "-r", "app/build/outputs/apk/debug/app-debug.apk")
     adb("shell", "am", "start", "-n", PKG + "/.MainActivity")
-    time.sleep(4)
+    time.sleep(5)
 
     shot("01-voice.png")
     try:
         tap_text("Tap anywhere to continue", timeout=10)
     except Exception as e:
         print("VOICE DISMISS SKIP", e, flush=True)
-        tap_xy(200, 200)
+        raw = adb("shell", "wm", "size")
+        m = re.search(r"(\d+)x(\d+)", raw)
+        w, h = (int(m.group(1)), int(m.group(2))) if m else (1080, 2160)
+        tap_xy(w // 2, h // 2)
+        time.sleep(0.5)
+        tap_xy(w // 2, h // 2)
     time.sleep(0.8)
     shot("02-onboarding.png")
     tap_text("Continue", timeout=15)
