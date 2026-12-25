@@ -127,13 +127,17 @@ def add_event(quick_text):
         raise RuntimeError("Quick add field not found")
     tap_xy(*field)
     type_text(quick_text)
-    if not tap_text("Apply", timeout=5):
+    # Dismiss the soft keyboard so the next tap reaches the Compose button.
+    adb("shell", "input", "keyevent", "111", check=False)
+    time.sleep(0.35)
+    if not tap_text("Apply", timeout=6):
         raise RuntimeError("Apply button not found")
-    if not tap_text("Save event", timeout=4):
+    for _ in range(6):
+        if tap_text("Save event", timeout=2):
+            time.sleep(0.5)
+            return
         swipe_up()
-        if not tap_text("Save event", timeout=4):
-            raise RuntimeError("Save event button not found")
-    time.sleep(0.5)
+    raise RuntimeError("Save event button not found")
 
 
 def main():
@@ -171,8 +175,9 @@ def main():
             add_event(line)
         except Exception as e:
             print("SEED SKIP", line, e, flush=True)
-            back()
-            back()
+            adb("shell", "input", "keyevent", "111", check=False)
+            for _ in range(3):
+                back()
 
     adb("shell", "am", "force-stop", PKG)
     adb("shell", "am", "start", "-n", PKG + "/.MainActivity")
