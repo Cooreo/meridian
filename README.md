@@ -23,7 +23,7 @@ No accounts, analytics, ads or cloud sync. Events, settings and generated speech
 
 ## Building and releasing
 
-`scripts/release.sh <versionCode> <versionName>` builds, signs with the permanent release key, verifies applicationId, versionCode, APK size (<100 MB) and v2 signature, checks that the certificate matches v1, names the file `meridian-v<code>.apk`, and places it in `app/release/`. It refuses to place a failing build.
+`scripts/release.sh <versionCode> <versionName>` builds, signs with the permanent release key, verifies applicationId, versionCode, APK size (<100 MB) and v2 signature, checks DEX completeness with `scripts/check_dex.py` and that the certificate matches `app/release/signing-cert.sha256`, names the file `meridian-v<code>.apk`, and places it in `app/release/`. It refuses to place a failing build.
 
 The signing key and passwords are intentionally **not** in this repository. See [`docs/RELEASE_KEY.md`](docs/RELEASE_KEY.md) before publishing any build.
 

@@ -15,13 +15,13 @@
 <section class="wrap">
   <p class="eyebrow">Release channel</p>
   <h1>Install Meridian.</h1>
-  <p class="lead">A signed Android APK, published directly from <code>app/release/</code>. The button below always resolves to the newest build in that folder. Updates install over previous versions without losing your events.</p>
+  <p class="lead">A signed Android APK, published directly from <code>app/release/</code>. The button below always resolves to the newest build in that folder. Version 4.0 replaces the withdrawn v1–v3 builds and uses a new release certificate; export a JSON backup from Settings before switching from any earlier build.</p>
   <div class="card" style="max-width:640px">
     <div class="kicker">LATEST RELEASE</div>
-    <p class="metric" id="download-version">Version 3.0 · build 3 · 17.4 MB</p>
-    <p class="small" id="download-info" style="word-break:break-all">SHA-256: 2242bd528632468256ab7dcb17d186ac629098f8b9c070b14a83e4603ee7c0a5</p>
+    <p class="metric" id="download-version">Version 4.0 · build 4 · 18.4 MB</p>
+    <p class="small" id="download-info" style="word-break:break-all">SHA-256: d9cb8ee915bf6e473e7a7ed28d60e2bd24eb4d247a0c34b598dbb4d8c28db34c</p>
     <div class="row" style="margin-top:22px">
-      <a class="btn primary" id="download-btn" href="./app/release/meridian-v3.apk" download="meridian-v3.apk">Download newest APK</a>
+      <a class="btn primary" id="download-btn" href="./app/release/meridian-v4.apk" download="meridian-v4.apk">Download newest APK</a>
       <a class="btn ghost" href="#verify">Verification</a>
     </div>
     <p class="small" style="margin-top:18px">Package <code>app.meridian.calendar</code> · minSdk 26 · targetSdk 35 · v2 signature · no embedded tokens or trackers.</p>
@@ -30,12 +30,12 @@
 <section class="wrap" id="verify">
   <div class="eyebrow">Integrity</div>
   <h2>Verify before installing.</h2>
-  <p class="lead">Every published build uses the same release certificate (<code>a033f985…c0c</code>). Meridian also verifies the package name, certificate and versionCode inside the app before offering installation.</p>
+  <p class="lead">Version 4.0 and future releases use one permanent release certificate (<code>b403a5ca…54d</code>). Meridian also verifies the package name, certificate and versionCode inside the app before offering installation.</p>
   <div class="card">
     <div class="kicker">APK SIGNATURE SCHEME V2</div>
-    <pre>apksigner verify --print-certs meridian-v3.apk
+    <pre>apksigner verify --print-certs meridian-v4.apk
 # Signer #1 certificate SHA-256 digest:
-# a033f9852b99772134c968c51da9f5b3bba189672123cab110ed754c928d9c0c</pre>
+# b403a5cab6e4c59db237171cd2b480a4035f12aee22d5ab5b578d2550a60354d</pre>
     <p style="margin-top:14px">Export a JSON backup from Settings before updating or changing installations. Back up the release signing key separately as described in <code>docs/RELEASE_KEY.md</code>.</p>
   </div>
 </section>

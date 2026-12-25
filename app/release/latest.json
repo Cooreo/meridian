@@ -1,9 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "3.0",
-  "fileName": "meridian-v3.apk",
-  "sizeBytes": 18218659,
-  "sha256": "2242bd528632468256ab7dcb17d186ac629098f8b9c070b14a83e4603ee7c0a5",
-  "signingCertSha256": "a033f9852b99772134c968c51da9f5b3bba189672123cab110ed754c928d9c0c",
+  "versionCode": 4,
+  "versionName": "4.0",
+  "fileName": "meridian-v4.apk",
+  "sizeBytes": 19296053,
+  "sha256": "d9cb8ee915bf6e473e7a7ed28d60e2bd24eb4d247a0c34b598dbb4d8c28db34c",
+  "signingCertSha256": "b403a5cab6e4c59db237171cd2b480a4035f12aee22d5ab5b578d2550a60354d",
   "packageName": "app.meridian.calendar"
 }

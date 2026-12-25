@@ -18,6 +18,7 @@ VERSION_NAME="${2:?Usage: scripts/release.sh <versionCode> <versionName>}"
 JAVA="${JAVA_BIN:-/tmp/toolchain/jdk_extract/jdk4py/java-runtime/bin/java}"
 AAPT2="${AAPT2:-/tmp/toolchain/sdk/build-tools/34.0.0/aapt2}"
 APKSIGNER_JAR="${APKSIGNER_JAR:-/tmp/toolchain/minapk/package/tools/apksigner.jar}"
+ANDROID_JAR="${ANDROID_JAR:-/tmp/toolchain/minapk/package/tools/android.jar}"
 OUT="$ROOT/app/release/meridian-v${VERSION_CODE}.apk"
 STAGE="$ROOT/app/build/meridian-v${VERSION_CODE}.apk"
 
@@ -32,11 +33,16 @@ echo "$BADGING" | grep -q "name='app.meridian.calendar'" || { echo "Wrong applic
 echo "$BADGING" | grep -q "versionCode='${VERSION_CODE}'" || { echo "versionCode mismatch"; exit 1; }
 "$JAVA" -jar "$APKSIGNER_JAR" verify --verbose "$STAGE" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" \
   || { echo "v2 signature verification failed"; exit 1; }
+python3 "$ROOT/scripts/check_dex.py" "$STAGE" --android-jar "$ANDROID_JAR" \
+  || { echo "DEX completeness check failed; refusing to publish"; exit 1; }
 SHA_RELEASE="$("$JAVA" -jar "$APKSIGNER_JAR" verify --print-certs "$STAGE" | grep 'SHA-256 digest' | awk '{print $NF}')"
 [[ -n "$SHA_RELEASE" ]] || { echo "Could not read signing certificate"; exit 1; }
-if [[ -f "$ROOT/app/release/meridian-v1.apk" ]]; then
-  SHA_V1="$("$JAVA" -jar "$APKSIGNER_JAR" verify --print-certs "$ROOT/app/release/meridian-v1.apk" | grep 'SHA-256 digest' | awk '{print $NF}')"
-  [[ "$SHA_V1" == "$SHA_RELEASE" ]] || { echo "Certificate differs from v1 release; would cause a package conflict"; exit 1; }
+PIN="$ROOT/app/release/signing-cert.sha256"
+if [[ -f "$PIN" ]]; then
+  EXPECTED_SHA="$(tr -d '[:space:]' < "$PIN")"
+  [[ "$SHA_RELEASE" == "$EXPECTED_SHA" ]] || { echo "Certificate differs from pinned release key; would cause a package conflict"; exit 1; }
+else
+  echo "$SHA_RELEASE" > "$PIN"
 fi
 mv "$STAGE" "$OUT"
 SHA256_APK="$(sha256sum "$OUT" | awk '{print $1}')"
