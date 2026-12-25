@@ -1,9 +1,6 @@
 name: AVD quick diagnostics
 on:
   workflow_dispatch:
-  push:
-    branches: ['arena/**']
-    paths: ['.github/workflows/avd-debug.yml']
 permissions:
   contents: read
   issues: write
@@ -14,27 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          emulator-boot-timeout: 180
-          script: |
-            echo "=== ADB DEVICES ==="
-            adb devices -l
-            echo "=== BOOT PROPS ==="
-            adb shell getprop sys.boot_completed
-            adb shell getprop ro.build.fingerprint
-            echo "=== EMULATOR PROCS ==="
-            ps aux | grep -i qemu | head -10
-            echo "=== LOGCAT BOOT ==="
-            adb logcat -d -t 120
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls -la "$ANDROID_HOME" || true
-          find "$ANDROID_HOME" -maxdepth 4 -name 'system.img' -o -name 'qemu-system-x86_64' 2>/dev/null || true
-          which emulator adb sdkmanager avdmanager || true
-          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force || true
+      - name: Install emulator and API 34 image
+        run: |
+          sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
+          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force
+          echo "=== installed ==="
+          sdkmanager --list_installed
+      - name: Boot AVD and diagnose
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           emulator -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -verbose > boot.log 2>&1 &
           adb wait-for-device
           for i in $(seq 1 60); do
@@ -43,6 +28,7 @@ jobs:
             [ "$B" = "1" ] && break
             sleep 2
           done
+          echo "=== FINAL BOOT=$B ==="
           echo "=== boot.log ==="
           tail -n 60 boot.log
           echo "=== adb ==="
@@ -52,5 +38,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { echo "## AVD diagnostic run ${{ github.run_id }}"; echo '```'; tail -n 80 boot.log 2>/dev/null || true; echo '```'; } > avd-report.md
+          { echo "## AVD diagnostic run ${{ github.run_id }}"; echo '```'; tail -n 90 boot.log 2>/dev/null || true; echo '```'; } > avd-report.md
           gh issue comment 5 --body-file avd-report.md
