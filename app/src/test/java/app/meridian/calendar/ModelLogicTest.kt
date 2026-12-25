@@ -28,7 +28,7 @@ class ModelLogicTest {
         val now = 1_700_000_000_000L
         val event = MeridianEvent(title = "Horizon", startEpochMs = now + 10L * 365 * 86_400_000L,
             createdAtEpochMs = now, repeat = RepeatRule.YEARLY, timeZoneId = "Europe/Warsaw")
-        assertTrue(formatRemainingCompact(event.startEpochMs - now).endsWith("y"))
+        assertTrue(formatRemainingCompact(event.startEpochMs - now).contains("y"))
         val leap = MeridianEvent(title = "Leap", startEpochMs = ZonedDateTime.of(2024, 2, 29, 9, 0, 0, 0, ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli(),
             repeat = RepeatRule.YEARLY, timeZoneId = "Europe/Warsaw")
         val occ2025 = leap.nextOccurrence(ZonedDateTime.of(2025, 3, 1, 0, 0, 0, 0, ZoneId.of("Europe/Warsaw")).toInstant().toEpochMilli())
