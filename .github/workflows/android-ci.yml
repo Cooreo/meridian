@@ -119,6 +119,14 @@ jobs:
                 echo '```'
               fi
             done
+            for f in app/build/reports/tests/testDebugUnitTest/classes/*.xml; do
+              if [ -f "$f" ]; then
+                echo "### $f"
+                echo '```'
+                grep -n -A12 "<failure" "$f" | head -n 60
+                echo '```'
+              fi
+            done
           } > ci-report.md
           gh issue comment 5 --body-file ci-report.md
       - uses: actions/upload-artifact@v4
