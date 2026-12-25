@@ -40,3 +40,4 @@ jobs:
         run: |
           { echo "## AVD diagnostic run ${{ github.run_id }}"; echo '```'; tail -n 90 boot.log 2>/dev/null || true; echo '```'; } > avd-report.md
           gh issue comment 5 --body-file avd-report.md
+# trigger diagnostics
