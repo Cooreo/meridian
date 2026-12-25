@@ -2,52 +2,69 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Design — Meridian</title>
+<meta name="description" content="Near-black, warm ivory and rare amber: the visual language and typography of Meridian.">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/site.css">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="./assets/site.js"></script>
 </head><body>
+<div class="scroll-progress" aria-hidden="true"></div>
 <header class="site"><div class="wrap nav">
   <a class="brand" href="./index.html" data-page><span class="mark" aria-hidden="true"></span>MERIDIAN</a>
   <nav class="links" aria-label="Primary">
     <a href="./index.html" data-page>Home</a><a href="./features.html" data-page>Features</a>
     <a href="./design.html" data-page class="active">Design</a><a href="./download.html" data-page>Download</a>
-  </nav><a class="nav-cta" href="./download.html" data-page>Get the APK</a>
+  </nav><a class="nav-cta" href="./download.html" data-page>GET THE APK</a>
 </div></header>
 <main>
 <section class="wrap">
   <p class="eyebrow">Visual language</p>
   <h1>Composed, precise, never cluttered.</h1>
-  <p class="lead">A fixed palette of deep navy and graphite with one restrained blue accent. Category tints are desaturated so they inform without competing. Wording is formal throughout, with one exception: the voice assistant addresses the user as "Boss" by default.</p>
-  <div class="card">
+  <p class="lead">A near-black void with warm ivory type and one restrained amber accent. Category tints are desaturated so they inform without competing. Wording is formal throughout, with one exception: the voice assistant addresses the user as "Boss" by default.</p>
+  <div class="card reveal">
     <div class="kicker">PALETTE</div>
     <div class="palette">
-      <div class="swatch"><div class="color" style="background:#0B1628"></div><span>#0B1628 · Navy</span></div>
-      <div class="swatch"><div class="color" style="background:#121F33"></div><span>#121F33 · Surface</span></div>
-      <div class="swatch"><div class="color" style="background:#1C2532"></div><span>#1C2532 · Graphite</span></div>
-      <div class="swatch"><div class="color" style="background:#6FA8C7"></div><span>#6FA8C7 · Accent</span></div>
-      <div class="swatch"><div class="color" style="background:#EAF0F6"></div><span>#EAF0F6 · Text</span></div>
+      <div class="swatch"><div class="color" style="background:#08090C"></div><span>#08090C · Void</span></div>
+      <div class="swatch"><div class="color" style="background:#111318"></div><span>#111318 · Surface</span></div>
+      <div class="swatch"><div class="color" style="background:#292D36"></div><span>#292D36 · Hairline</span></div>
+      <div class="swatch"><div class="color" style="background:#E9A24B"></div><span>#E9A24B · Amber</span></div>
+      <div class="swatch"><div class="color" style="background:#6D9EC7"></div><span>#6D9EC7 · Rare blue</span></div>
+      <div class="swatch"><div class="color" style="background:#F3EFE6"></div><span>#F3EFE6 · Ivory</span></div>
     </div>
-    <p style="margin-top:18px">Light theme inverts surfaces to near-white while retaining the same navy text and restrained blue accent. No emoji are used anywhere in the interface.</p>
+    <p style="margin-top:18px">Light theme inverts surfaces to warm paper while retaining amber as the single accent. No emoji are used anywhere in the interface.</p>
   </div>
 </section>
 <section class="wrap">
-  <div class="eyebrow">Interface studies</div>
+  <div class="eyebrow">Bundled typography</div>
+  <h2>Three voices, all SIL Open Font License.</h2>
+  <p class="lead">Fonts are bundled in the APK as static TTFs, so typography is identical offline and on every Android device.</p>
+  <div class="grid cols-3">
+    <div class="card"><div class="kicker">DISPLAY</div><h3 style="font-family:var(--display)">Space Grotesk</h3><p>500 and 700 weights for headlines and wide-tracked eyebrow markers.</p></div>
+    <div class="card"><div class="kicker">BODY</div><h3>Inter</h3><p>400, 500 and 600 weights for readable copy, controls and captions.</p></div>
+    <div class="card"><div class="kicker">COUNTDOWN</div><h3 style="font-family:var(--mono)">JetBrains Mono</h3><p>400 and 500 weights with tabular numerals so rolling digits never jitter.</p></div>
+  </div>
+</section>
+<section class="wrap">
+  <div class="eyebrow">Device captures</div>
   <h2>Five views, one system.</h2>
-  <p class="lead">Layout-faithful visual studies rendered from the application's Compose specifications (palette, metrics, typography and component geometry). Device captures were not possible in the build environment; see the verification notes in the repository.</p>
+  <p class="lead">Captured on an Android 14 emulator from the shipping Compose layouts.</p>
   <div class="screens">
-    <figure><img src="./docs/assets/screens/01-orbit.png" alt="Orbit view" loading="lazy"><figcaption>01 · Orbit home — five temporal rings around Now, with the filling progress bar above.</figcaption></figure>
-    <figure><img src="./docs/assets/screens/02-list.png" alt="List view" loading="lazy"><figcaption>02 · List — chronological filling bars; the imminent event expands with a live countdown.</figcaption></figure>
-    <figure><img src="./docs/assets/screens/03-month.png" alt="Month view" loading="lazy"><figcaption>03 · Month — busy and important days marked with category dots; selected day below.</figcaption></figure>
-    <figure><img src="./docs/assets/screens/04-voice.png" alt="Voice assistant blob" loading="lazy"><figcaption>04 · Voice assistant — audio-reactive fluid blob with synchronized subtitles; tap to dismiss.</figcaption></figure>
-    <figure><img src="./docs/assets/screens/05-settings.png" alt="Settings" loading="lazy"><figcaption>05 · Settings — form of address, voice and motion options, theme and backup controls.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/03-orbit.png" alt="Orbit view" loading="lazy"><figcaption>01 · Orbit home — five temporal rings around Now, with the filling progress bar above.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/04-list.png" alt="List view" loading="lazy"><figcaption>02 · List — grouped chronological filling bars with swipe rails.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/05-month.png" alt="Month view" loading="lazy"><figcaption>03 · Month — busy and important days marked with category dots; selected day below.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/01-voice.png" alt="Voice assistant blob" loading="lazy"><figcaption>04 · Voice assistant — audio-reactive fluid blob with synchronized subtitles; tap to dismiss.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/06-settings.png" alt="Settings" loading="lazy"><figcaption>05 · Settings — form of address, theme, motion, voice diagnostics and backup controls.</figcaption></figure>
+    <figure><img src="./docs/assets/screens/device/07-editor.png" alt="Editor" loading="lazy"><figcaption>06 · Editor — quick add from text, quick date chips, pickers and live preview.</figcaption></figure>
   </div>
 </section>
 <section class="wrap">
   <div class="grid cols-3">
-    <div class="card"><div class="kicker">MOTION</div><h3>Fluid, then still</h3><p>Page transitions echo the blob with a radial reveal in roughly 280 ms. System reduced-motion settings replace all animation with an instant state change.</p></div>
+    <div class="card"><div class="kicker">MOTION</div><h3>Fluid, then still</h3><p>Orbital drift, tap ripples and a radial page reveal in roughly 280 ms. System reduced-motion settings replace all animation with an instant state change.</p></div>
     <div class="card"><div class="kicker">HAPTICS</div><h3>Restrained feedback</h3><p>A tick accompanies selection and a gentle press confirms saving. Notification vibration is brief and deliberate.</p></div>
-    <div class="card"><div class="kicker">TYPOGRAPHY</div><h3>Clear hierarchy</h3><p>Compose typography with monospaced countdowns, wide-tracked small capitals for section markers, and system font-size scaling.</p></div>
+    <div class="card"><div class="kicker">TYPOGRAPHY</div><h3>Clear hierarchy</h3><p>Bundled fonts with monospaced countdowns, wide-tracked small capitals for section markers, and system font-size scaling.</p></div>
   </div>
 </section>
 </main>
-<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./features.html" data-page>Features</a> · <a href="./download.html" data-page>Download</a></span></div></footer>
-<script src="./assets/site.js" defer></script>
+<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./features.html" data-page>Features</a> · <a href="https://github.com/Cooreo/meridian" target="_blank" rel="noopener">Repository</a></span></div></footer>
 </body></html>

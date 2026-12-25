@@ -2,14 +2,20 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Features — Meridian</title>
+<meta name="description" content="Orbit, filling bar, quick add, exact reminders, snooze, pin, templates, voice and verified updates.">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/site.css">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="./assets/site.js"></script>
 </head><body>
+<div class="scroll-progress" aria-hidden="true"></div>
 <header class="site"><div class="wrap nav">
   <a class="brand" href="./index.html" data-page><span class="mark" aria-hidden="true"></span>MERIDIAN</a>
   <nav class="links" aria-label="Primary">
     <a href="./index.html" data-page>Home</a><a href="./features.html" data-page class="active">Features</a>
     <a href="./design.html" data-page>Design</a><a href="./download.html" data-page>Download</a>
-  </nav><a class="nav-cta" href="./download.html" data-page>Get the APK</a>
+  </nav><a class="nav-cta" href="./download.html" data-page>GET THE APK</a>
 </div></header>
 <main>
 <section class="wrap">
@@ -17,17 +23,18 @@
   <h1>Everything in its interval.</h1>
   <p class="lead">Each feature serves one purpose: to make the approach of an event legible without demanding attention.</p>
   <div class="grid cols-2">
-    <div class="card"><div class="kicker">01 · PROGRESS</div><h3>Full-width filling bar</h3><p>The entire bar is the indicator, from 0% at creation to 100% at the event instant — or from the previous occurrence for repeating events. Title, date and remaining time are drawn in both regions so they remain readable over filled and unfilled parts. In the final 24 hours it expands smoothly into a larger panel with a live h:m:s countdown; at zero it shows a completed state and then hands over to the next event. Tapping opens the event.</p></div>
-    <div class="card"><div class="kicker">02 · RANGE</div><h3>Ten seconds to more than a decade</h3><p>Quick entry includes "In 10 seconds", "In 30 seconds", "In 5 minutes" and exact date and time pickers. Displayed units fit the distance: years and months, days and hours, or h:m:s. All arithmetic uses absolute instants and the event's time zone, so time-zone changes, daylight saving transitions and leap years behave correctly.</p></div>
-    <div class="card"><div class="kicker">03 · VIEWS</div><h3>Orbit, List, Month</h3><p>Orbit places "Now" at the centre and events on five rings — Today, This Week, This Month, This Year, Beyond — with inward motion as dates approach. Node size is importance, colour is category, and crowded sectors cluster. List orders events chronologically as full-width filling bars with past events separated. Month marks busy and important days.</p></div>
-    <div class="card"><div class="kicker">04 · VOICE</div><h3>A single spoken line</h3><p>On a fresh open, an audio-reactive fluid blob speaks one short line with synchronized subtitles. When an event is imminent it says: "Boss, the event {name} is close to happening. {time remaining}." Otherwise it offers a time-of-day or schedule-appropriate greeting. It never blocks the app: tap once to dismiss. Settings mute the voice (subtitles remain), disable the visual, or change "Boss" to another form of address.</p></div>
-    <div class="card"><div class="kicker">05 · REMINDERS</div><h3>Exact, persistent, rescheduled</h3><p>Reminders can be set to the second, fire while the app is closed, and are re-armed after reboot, time change and app replacement. High-importance notifications and subtle haptics accompany them.</p></div>
-    <div class="card"><div class="kicker">06 · CONTROL</div><h3>Complete event management</h3><p>Create, edit and delete events with title, date, time, category, importance (1–5), notes, repeat rule (daily, weekly, monthly, yearly) and multiple reminder offsets. Search by title or notes, filter by category, add a home-screen widget for the next event, and export or import a JSON backup at any time.</p></div>
-    <div class="card"><div class="kicker">07 · UPDATES</div><h3>Verified in-app updates</h3><p>On launch and via "Check for updates", Meridian lists the public <code>/app/release/</code> folder through the GitHub contents API, compares versions numerically (v10 &gt; v2), and verifies package name, signing certificate and higher versionCode before offering install. No tokens are embedded; offline and rate-limited states fail quietly.</p></div>
-    <div class="card"><div class="kicker">08 · ACCESSIBILITY</div><h3>Respect for system settings</h3><p>Dark and light themes follow the system by default with manual overrides. Reduced-motion settings suppress animation, and system font scaling is respected. Designed empty states explain what to do next.</p></div>
+    <div class="card reveal"><div class="kicker">01 · PROGRESS</div><h3>Full-width filling bar</h3><p>The whole surface is the indicator, from 0% at creation to 100% at the event instant — or from the previous occurrence for repeating events. A liquid amber gradient, glowing leading edge, 25/50/75% milestone ticks and tabular rolling countdown digits keep title and time readable. Within 24 hours the bar expands into a live h:m:s instrument; at zero it settles into a calm completed state and hands over to the next event.</p></div>
+    <div class="card reveal"><div class="kicker">02 · RANGE</div><h3>Ten seconds to more than a decade</h3><p>Quick entry includes "In 10 seconds", "In 1 hour", "Tomorrow 09:00", "Next week", "In 1 month" and "In 1 year", plus exact date and time pickers. Displayed units fit the distance: years and months, days and hours, or h:m:s. All arithmetic uses absolute instants and the event's time zone, so time-zone changes, daylight saving transitions and leap years behave correctly.</p></div>
+    <div class="card reveal"><div class="kicker">03 · VIEWS</div><h3>Orbit, List, Month</h3><p>Orbit places "Now" at the centre and events on five rings — Today, Week, Month, Year, Beyond — with inward drift as dates approach, pinch zoom, tap ripples and readable clusters. List groups events into Today, This Week, Later and a collapsible Past, with swipe left to complete or right to delete and snackbar undo. Month marks busy and important days with category heat and shows selected-day bars below.</p></div>
+    <div class="card reveal"><div class="kicker">04 · VOICE</div><h3>A single spoken line</h3><p>On a fresh open, an audio-reactive fluid blob speaks one short line with synchronized subtitles. When an event is imminent it says: "Boss, the event {name} is close to happening. {time remaining}." Otherwise it offers a time-of-day or schedule-appropriate greeting. It never blocks the app: tap once to dismiss. Settings mute the voice (subtitles remain), disable the visual, or change "Boss" to another form of address.</p></div>
+    <div class="card reveal"><div class="kicker">05 · QUICK ADD</div><h3>Plain words, parsed on-device</h3><p>Write "Dentist tomorrow 15:00", "Call mom in 2 hours", "Review at 4pm tomorrow" or "Flight to Rome 2027-01-10 08:30". Meridian parses relative times, twelve- and twenty-four-hour clocks, ISO dates, weekdays and next week/month/year, guesses a category and shows a preview before you save.</p></div>
+    <div class="card reveal"><div class="kicker">06 · REMINDERS</div><h3>Exact, persistent, snoozable</h3><p>Multiple reminder offsets per event, down to the second, fire while the app is closed and are re-armed after reboot, time change and app replacement. Notifications offer Snooze 10 m and Snooze 1 h alongside subtle haptics.</p></div>
+    <div class="card reveal"><div class="kicker">07 · FOCUS &amp; SHARING</div><h3>Pin, templates, duplicate, share</h3><p>Pin one event to the main filling bar. Save reusable event templates, duplicate an event in one tap, or share a 1080 × 1350 countdown card image generated entirely on the device.</p></div>
+    <div class="card reveal"><div class="kicker">08 · CONTROL</div><h3>Complete event management</h3><p>Create, edit and delete events with title, date, time, category, importance (1–5), notes, repeat rule (daily, weekly, monthly, yearly) and multiple reminders. Search by title or notes, filter by category, add a home-screen widget for the next event, and export or import a JSON backup at any time.</p></div>
+    <div class="card reveal"><div class="kicker">09 · UPDATES</div><h3>Verified in-app updates</h3><p>On launch and via "Check for updates", Meridian lists the public <code>/app/release/</code> folder through the GitHub contents API, compares versions numerically (v10 &gt; v2), and verifies package name, signing certificate and higher versionCode before offering install. No tokens are embedded; offline and rate-limited states fail quietly.</p></div>
+    <div class="card reveal"><div class="kicker">10 · ACCESSIBILITY</div><h3>Respect for system settings</h3><p>Dark, light and system themes with manual overrides; reduced-motion settings suppress animation; system font scaling is respected. Designed empty states explain what to do next, and a guided onboarding explains permissions before the first reminder.</p></div>
   </div>
 </section>
 </main>
-<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./design.html" data-page>Design</a> · <a href="./download.html" data-page>Download</a></span></div></footer>
-<script src="./assets/site.js" defer></script>
+<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./design.html" data-page>Design</a> · <a href="https://github.com/Cooreo/meridian" target="_blank" rel="noopener">Repository</a></span></div></footer>
 </body></html>

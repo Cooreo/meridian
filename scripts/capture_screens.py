@@ -125,7 +125,14 @@ def main():
     adb("shell", "am", "start", "-n", PKG + "/.MainActivity")
     time.sleep(4)
 
-    shot("01-onboarding.png")
+    shot("01-voice.png")
+    try:
+        tap_text("Tap anywhere to continue", timeout=10)
+    except Exception as e:
+        print("VOICE DISMISS SKIP", e, flush=True)
+        tap_xy(200, 200)
+    time.sleep(0.8)
+    shot("02-onboarding.png")
     tap_text("Continue", timeout=15)
     time.sleep(1.5)
 
@@ -147,17 +154,17 @@ def main():
     adb("shell", "am", "start", "-n", PKG + "/.MainActivity")
     time.sleep(4)
 
-    shot("02-orbit.png")
+    shot("03-orbit.png")
     try:
         tap_text("List", exact=True)
         time.sleep(0.8)
-        shot("03-list.png")
+        shot("04-list.png")
     except Exception as e:
         print("LIST SKIP", e, flush=True)
     try:
         tap_text("Month", exact=True)
         time.sleep(0.8)
-        shot("04-month.png")
+        shot("05-month.png")
     except Exception as e:
         print("MONTH SKIP", e, flush=True)
     try:
@@ -165,7 +172,7 @@ def main():
         time.sleep(0.6)
         tap_text("Settings", exact=True)
         time.sleep(0.8)
-        shot("05-settings.png")
+        shot("06-settings.png")
     except Exception as e:
         print("SETTINGS SKIP", e, flush=True)
     try:
@@ -173,7 +180,7 @@ def main():
         time.sleep(0.5)
         tap_text("+")
         time.sleep(0.8)
-        shot("06-editor.png")
+        shot("07-editor.png")
     except Exception as e:
         print("EDITOR SKIP", e, flush=True)
     print("SCREEN CAPTURE COMPLETE", flush=True)

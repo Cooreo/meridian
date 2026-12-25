@@ -2,44 +2,60 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Download — Meridian</title>
+<meta name="description" content="Install the signed Meridian APK for Android 8.0 and later, with SHA-256 verification and install steps.">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/site.css">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="./assets/site.js"></script>
 </head><body>
+<div class="scroll-progress" aria-hidden="true"></div>
 <header class="site"><div class="wrap nav">
   <a class="brand" href="./index.html" data-page><span class="mark" aria-hidden="true"></span>MERIDIAN</a>
   <nav class="links" aria-label="Primary">
     <a href="./index.html" data-page>Home</a><a href="./features.html" data-page>Features</a>
     <a href="./design.html" data-page>Design</a><a href="./download.html" data-page class="active">Download</a>
-  </nav><a class="nav-cta" href="./download.html" data-page>Get the APK</a>
+  </nav><a class="nav-cta" href="./download.html" data-page>GET THE APK</a>
 </div></header>
 <main>
 <section class="wrap">
   <p class="eyebrow">Release channel</p>
   <h1>Install Meridian.</h1>
-  <p class="lead">A signed Android APK, published directly from <code>app/release/</code>. The button below always resolves to the newest build in that folder. Version 4.0 replaces the withdrawn v1–v3 builds and uses a new release certificate; export a JSON backup from Settings before switching from any earlier build.</p>
-  <div class="card" style="max-width:640px">
+  <p class="lead">A signed Android APK, published directly from <code>app/release/</code>. The button below resolves to the newest build in that folder using <code>latest.json</code> and the public GitHub contents API. Version 4.0 replaces the withdrawn v1–v3 builds and uses a permanent release certificate; export a JSON backup from Settings before switching from any earlier build.</p>
+  <div class="card reveal" style="max-width:680px">
     <div class="kicker">LATEST RELEASE</div>
     <p class="metric" id="download-version">Version 4.0 · build 4 · 18.4 MB</p>
     <p class="small" id="download-info" style="word-break:break-all">SHA-256: d9cb8ee915bf6e473e7a7ed28d60e2bd24eb4d247a0c34b598dbb4d8c28db34c</p>
     <div class="row" style="margin-top:22px">
       <a class="btn primary" id="download-btn" href="./app/release/meridian-v4.apk" download="meridian-v4.apk">Download newest APK</a>
-      <a class="btn ghost" href="#verify">Verification</a>
+      <a class="btn ghost" href="#verify">Verification &amp; install</a>
     </div>
     <p class="small" style="margin-top:18px">Package <code>app.meridian.calendar</code> · minSdk 26 · targetSdk 35 · v2 signature · no embedded tokens or trackers.</p>
   </div>
 </section>
 <section class="wrap" id="verify">
-  <div class="eyebrow">Integrity</div>
+  <div class="eyebrow">Integrity &amp; install</div>
   <h2>Verify before installing.</h2>
-  <p class="lead">Version 4.0 and future releases use one permanent release certificate (<code>b403a5ca…54d</code>). Meridian also verifies the package name, certificate and versionCode inside the app before offering installation.</p>
-  <div class="card">
-    <div class="kicker">APK SIGNATURE SCHEME V2</div>
-    <pre>apksigner verify --print-certs meridian-v4.apk
+  <p class="lead">Version 4.0 and future releases use one permanent release certificate (<code>b403a5ca…54d</code>). Meridian also verifies the package name, certificate and versionCode inside the app before offering an update.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="kicker">APK SIGNATURE SCHEME V2</div>
+      <pre>apksigner verify --print-certs meridian-v4.apk
 # Signer #1 certificate SHA-256 digest:
 # b403a5cab6e4c59db237171cd2b480a4035f12aee22d5ab5b578d2550a60354d</pre>
-    <p style="margin-top:14px">Export a JSON backup from Settings before updating or changing installations. Back up the release signing key separately as described in <code>docs/RELEASE_KEY.md</code>.</p>
+      <p style="margin-top:14px">Compare the SHA-256 of the downloaded file with the value shown above the download button:</p>
+      <pre id="install-steps">sha256sum meridian-v4.apk</pre>
+    </div>
+    <div class="card">
+      <div class="kicker">INSTALL STEPS</div>
+      <p>1. Download the APK on your Android 8.0+ device (or transfer it with <code>adb push</code>).</p>
+      <p style="margin-top:10px">2. Open the file. Android will ask to allow installation from this source; allow your browser or Files app, then confirm.</p>
+      <p style="margin-top:10px">3. Grant notifications and exact alarms during onboarding so reminders arrive on time. Everything else stays on-device.</p>
+      <p style="margin-top:10px">4. To update later, use Settings → Check for updates, or install a newer verified APK over this one — your events and settings are preserved.</p>
+      <p style="margin-top:14px">Export a JSON backup from Settings before changing installations. Release signing key handling is documented in <code>docs/RELEASE_KEY.md</code>.</p>
+    </div>
   </div>
 </section>
 </main>
-<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./index.html" data-page>Home</a> · <a href="./README.md">Repository</a></span></div></footer>
-<script src="./assets/site.js" defer></script>
+<footer><div class="wrap"><span>Meridian · Formal timekeeping for Android</span><span><a href="./index.html" data-page>Home</a> · <a href="https://github.com/Cooreo/meridian" target="_blank" rel="noopener">Repository</a></span></div></footer>
 </body></html>
