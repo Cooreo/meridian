@@ -8,11 +8,7 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
-    <style name="Theme.Meridian.Splash" parent="Theme.Meridian">
-        <item name="android:windowSplashScreenBackground">@color/horizon_void</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="android:postSplashScreenTheme">@style/Theme.Meridian</item>
-    </style>
+    <style name="Theme.Meridian.Splash" parent="Theme.Meridian" />
     <color name="horizon_void">#08090C</color>
     <color name="horizon_surface">#111318</color>
     <color name="horizon_amber">#E9A24B</color>
