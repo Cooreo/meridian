@@ -1,0 +1,3 @@
+-keep class app.meridian.calendar.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-dontwarn org.xmlpull.v1.**
