@@ -13,8 +13,11 @@ A formal, futuristic event horizon for Android. Built with Kotlin and Jetpack Co
 - **Orbit home** — "Now" at the centre, event nodes on five temporal rings (Today, This Week, This Month, This Year, Beyond) moving inward as dates approach. Node size reflects importance, colour reflects category, crowded sectors cluster.
 - **List and Month** — chronological full-width filling bars with a separate past section, and a month grid marking busy and important days.
 - **Voice assistant** — on a fresh open, an audio-reactive fluid blob speaks one short line with synchronized subtitles. It never blocks the app (tap to dismiss). Settings allow muting the voice (subtitles remain), disabling the visual, and changing the form of address (default `"Boss"`).
-- **Exact reminders** — seconds-away reminders using `setExactAndAllowWhileIdle`, re-armed after reboot, time changes and package replacement, with high-importance notifications and subtle haptics.
-- **Home screen widget**, search, category filters, JSON backup export/import, dark and light themes, reduced-motion and system font-size respect.
+- **Exact reminders** — seconds-away reminders using `setExactAndAllowWhileIdle`, re-armed after reboot, time changes and package replacement, with high-importance notifications, notification snooze (10 m / 1 h) and subtle haptics.
+- **Quick add from text** — "Dentist tomorrow 15:00", "Call mom in 2 hours", "Flight to Rome 2027-01-10 08:30": parsed on-device with a preview before saving.
+- **Focus and sharing** — pin one event to the main filling bar, save event templates, duplicate an event, or share a 1080 × 1350 countdown card image.
+- **Near-black / amber design** — bundled SIL OFL static fonts (Space Grotesk, Inter, JetBrains Mono), warm ivory on `#08090C`, restrained amber accent, matching paper light theme, reduced-motion and system font-size respect.
+- **Home screen widget**, search, category filters, JSON backup export/import, onboarding, pinch-zoom orbit and swipe-to-complete/delete list with undo.
 - **In-app updates** — checks the public GitHub contents API for `/app/release/` on launch and on demand. Numeric version comparison (`v10 > v2`), signature and package verification before offering install, no embedded tokens, silent failure offline or when rate-limited.
 
 ## Privacy
