@@ -164,8 +164,9 @@ object QuickAddParser {
         return Draft(event, "${event.title} · ${event.formattedDate(event.startEpochMs)}")
     }
 
+    /** Blank the matched span without shifting indices used by later patterns. */
     private fun removeSpan(text: String, start: Int, end: Int): String =
-        (text.take(start) + " " + text.drop(end)).replace(Regex("""\s+"""), " ").trim()
+        text.take(start) + " ".repeat((end - start).coerceAtLeast(0)) + text.drop(end)
 
     private fun guessCategory(title: String): Category {
         val t = title.lowercase(Locale.getDefault())
