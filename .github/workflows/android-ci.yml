@@ -112,7 +112,7 @@ jobs:
                 echo "### $f"
                 echo '```'
                 if [[ "$f" == *logcat* ]]; then
-                  { grep -n -A30 -B3 "FATAL EXCEPTION\|AndroidRuntime\|app.meridian.calendar" "$f" | head -n 120; echo "--- tail ---"; tail -n 20 "$f"; }
+                  { grep -n -A35 -B3 "FATAL EXCEPTION\|AndroidRuntime" "$f" | head -n 100; echo "--- tail ---"; tail -n 20 "$f"; }
                 else
                   { grep -nE "Caused by:|What went wrong|Execution failed|error:|^e: |FAILURE:|FAILED|Exception|EMULATOR|BOOT_COMPLETED" "$f" | head -n 25; echo "--- tail ---"; tail -n 60 "$f"; }
                 fi

@@ -7,7 +7,13 @@ ACT="${PKG}/.MainActivity"
 DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
 RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
 
-fail() { echo "SMOKE FAIL: $1"; adb logcat -d > artifacts/fail-logcat.txt; exit 1; }
+fail() {
+  echo "SMOKE FAIL: $1"
+  adb logcat -d > artifacts/fail-logcat.txt
+  echo "=== CRASH EXCERPT ==="
+  grep -n -A35 -B3 "FATAL EXCEPTION" artifacts/fail-logcat.txt | head -n 80 || true
+  exit 1
+}
 
 echo "=== Installing debug APK ==="
 adb install -r "$DEBUG_APK" || fail "debug install"
