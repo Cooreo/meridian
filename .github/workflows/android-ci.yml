@@ -4,7 +4,7 @@ on:
     branches: ['arena/**']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   issues: write
 jobs:
   build-and-launch:
@@ -96,9 +96,22 @@ jobs:
           fi
           timeout 120 bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
           RESULT=${PIPESTATUS[0]}
+          if [ "$RESULT" -eq 0 ]; then
+            timeout 300 python3 scripts/capture_screens.py 2>&1 | tee ci-screens.log || true
+          fi
           kill $EMUPID 2>/dev/null || true
           echo "SMOKE RESULT=$RESULT"
           exit "$RESULT"
+      - name: Commit real device screenshots
+        if: success() && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/screens/device
+          if ! git diff --cached --quiet; then
+            git commit -m "CI: capture real Android device screenshots"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
       - name: Publish diagnostics
         if: always()
         env:
@@ -107,7 +120,7 @@ jobs:
           {
             echo "## CI run ${{ github.run_id }} — ${{ job.status }}"
             ls -la artifacts/ ci-*.log 2>&1 || true
-            for f in ci-sdk.log ci-build.log ci-test.log ci-emulator.log artifacts/emulator-boot.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
+            for f in ci-sdk.log ci-build.log ci-test.log ci-emulator.log ci-screens.log artifacts/emulator-boot.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
               if [ -f "$f" ]; then
                 echo "### $f"
                 echo '```'
