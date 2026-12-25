@@ -43,7 +43,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           which sdkmanager avdmanager adb
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" 2>&1 | tee ci-sdk.log
+          sdkmanager --install "platform-tools" "platforms;android-34" "emulator" "system-images;android-34;google_apis;x86_64" 2>&1 | tee ci-sdk.log
           which emulator
           mkdir -p "$HOME/.android/avd/smoke.avd"
           cat > "$HOME/.android/avd/smoke.ini" <<AVDEOF
@@ -67,6 +67,7 @@ jobs:
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           echo "SDK=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/platforms" || true
           ls -la "$ANDROID_HOME/system-images" || true
           sdkmanager --list_installed || true
           echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force || true
