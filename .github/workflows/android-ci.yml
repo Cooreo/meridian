@@ -35,7 +35,34 @@ jobs:
           set +e
           gradle :app:testDebugUnitTest --stacktrace 2>&1 | tee ci-test.log
           exit ${PIPESTATUS[0]}
-      - name: Emulator launch smoke
+      - name: AVD boot diagnostics and manual launch smoke
+        run: |
+          set -x
+          export ANDROID_HOME=$ANDROID_HOME
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          export PATH=$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+          echo "SDK=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/system-images" || true
+          sdkmanager --list_installed || true
+          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force || true
+          mkdir -p artifacts
+          timeout 300 emulator -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -verbose > artifacts/emulator-boot.log 2>&1 &
+          EMUPID=$!
+          adb wait-for-device
+          for i in $(seq 1 120); do
+            BOOT=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$BOOT" = "1" ] && break
+            sleep 3
+          done
+          echo "BOOT_COMPLETED=$BOOT after ${i} polls"
+          adb devices -l
+          bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
+          RESULT=${PIPESTATUS[0]}
+          kill $EMUPID 2>/dev/null || true
+          echo "SMOKE RESULT=$RESULT"
+          exit "$RESULT"
+      - name: Emulator launch smoke (managed runner)
+        if: false
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
