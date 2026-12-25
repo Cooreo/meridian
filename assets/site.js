@@ -185,11 +185,11 @@
     if (!canvas) return;
     var placed = [];
     function frame() {
-      placed = drawOrbit(canvas, { cx: canvas.clientWidth * 0.72, cy: canvas.clientHeight * 0.48, scale: 0.45 });
+      placed = drawOrbit(canvas, { cx: canvas.clientWidth * (canvas.clientWidth < 700 ? 0.68 : 0.75), cy: canvas.clientHeight * (canvas.clientWidth < 700 ? 0.68 : 0.48), scale: 0.42 });
       requestAnimationFrame(frame);
     }
     if (!reduced.matches) requestAnimationFrame(frame);
-    else placed = drawOrbit(canvas, { cx: canvas.clientWidth * 0.72, cy: canvas.clientHeight * 0.48, scale: 0.45 });
+    else placed = drawOrbit(canvas, { cx: canvas.clientWidth * (canvas.clientWidth < 700 ? 0.68 : 0.75), cy: canvas.clientHeight * (canvas.clientWidth < 700 ? 0.68 : 0.48), scale: 0.42 });
     canvas.addEventListener('pointermove', function (e) {
       var rect = canvas.getBoundingClientRect();
       var x = e.clientX - rect.left, y = e.clientY - rect.top;
