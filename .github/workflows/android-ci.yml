@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  issues: write
 jobs:
   build-and-launch:
     runs-on: ubuntu-latest
@@ -19,9 +20,15 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Build debug and release APKs
-        run: gradle :app:assembleDebug :app:assembleRelease -PciReleaseDebugSigning --stacktrace
+        run: |
+          set +e
+          gradle :app:assembleDebug :app:assembleRelease -PciReleaseDebugSigning --stacktrace 2>&1 | tee ci-build.log
+          exit ${PIPESTATUS[0]}
       - name: Run JVM unit tests
-        run: gradle :app:testDebugUnitTest --stacktrace
+        run: |
+          set +e
+          gradle :app:testDebugUnitTest --stacktrace 2>&1 | tee ci-test.log
+          exit ${PIPESTATUS[0]}
       - name: Emulator launch smoke
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -31,6 +38,23 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash scripts/emulator_smoke.sh
+      - name: Publish diagnostics
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## CI run ${{ github.run_id }} — ${{ job.status }}"
+            for f in ci-build.log ci-test.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
+              if [ -f "$f" ]; then
+                echo "### $f"
+                echo '```'
+                tail -n 90 "$f"
+                echo '```'
+              fi
+            done
+          } > ci-report.md
+          gh issue comment 5 --body-file ci-report.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
