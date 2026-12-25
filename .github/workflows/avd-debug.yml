@@ -13,9 +13,23 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect SDK and boot short
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
+      - uses: android-actions/setup-android@v3
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          emulator-boot-timeout: 180
+          script: |
+            echo "=== ADB DEVICES ==="
+            adb devices -l
+            echo "=== BOOT PROPS ==="
+            adb shell getprop sys.boot_completed
+            adb shell getprop ro.build.fingerprint
+            echo "=== EMULATOR PROCS ==="
+            ps aux | grep -i qemu | head -10
+            echo "=== LOGCAT BOOT ==="
+            adb logcat -d -t 120
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           ls -la "$ANDROID_HOME" || true
           find "$ANDROID_HOME" -maxdepth 4 -name 'system.img' -o -name 'qemu-system-x86_64' 2>/dev/null || true
@@ -38,5 +52,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { echo "## AVD diagnostic run ${{ github.run_id }}"; echo '```'; tail -n 80 boot.log 2>/dev/null; echo '```'; } > avd-report.md
+          { echo "## AVD diagnostic run ${{ github.run_id }}"; echo '```'; tail -n 80 boot.log 2>/dev/null || true; echo '```'; } > avd-report.md
           gh issue comment 5 --body-file avd-report.md
