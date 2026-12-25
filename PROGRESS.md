@@ -52,4 +52,4 @@ Base: `90ce0a1` (main after PR #4 / v4).
 ## Stage 6 — Publish
 - [x] `app/release/` left untouched without the existing release key; published v4 APK and `latest.json` unchanged.
 - [x] `MORNING.md` written with the final report.
-- [ ] Merge to `main` via PR and confirm GitHub Pages deployment of the new site.
+- [x] Merged to `main` via PR #6 (PR check `51800092218` success) and confirmed GitHub Pages deployment `51801289066` success.
