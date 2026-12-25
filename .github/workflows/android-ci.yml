@@ -119,7 +119,7 @@ jobs:
                 echo '```'
               fi
             done
-            for f in app/build/reports/tests/testDebugUnitTest/classes/*.xml; do
+            for f in app/build/test-results/testDebugUnitTest/TEST-*.xml; do
               if [ -f "$f" ]; then
                 echo "### $f"
                 echo '```'
