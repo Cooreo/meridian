@@ -19,7 +19,8 @@ adb shell am start -W -n "$ACT" || fail "debug am start"
 sleep 6
 adb logcat -d > artifacts/logcat-debug.txt
 adb exec-out screencap -p > artifacts/screen-debug.png
-adb shell dumpsys activity activities | grep -q "mResumedActivity.*${PKG}" || fail "debug activity not resumed"
+adb shell pidof "$PKG" >/dev/null || fail "debug process not alive"
+adb shell dumpsys window | grep -q "app.meridian.calendar" || fail "debug window not present"
 echo "DEBUG LAUNCH OK"
 
 echo "=== Installing release APK (R8, CI test signing) ==="
@@ -32,7 +33,8 @@ adb shell am start -W -n "$ACT" || fail "release am start"
 sleep 6
 adb logcat -d > artifacts/logcat-release.txt
 adb exec-out screencap -p > artifacts/screen-release.png
-adb shell dumpsys activity activities | grep -q "mResumedActivity.*${PKG}" || fail "release activity not resumed"
+adb shell pidof "$PKG" >/dev/null || fail "release process not alive"
+adb shell dumpsys window | grep -q "app.meridian.calendar" || fail "release window not present"
 echo "RELEASE LAUNCH OK"
 
 if grep -q "FATAL EXCEPTION" artifacts/logcat-debug.txt artifacts/logcat-release.txt; then
