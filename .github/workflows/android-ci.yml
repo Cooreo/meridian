@@ -55,7 +55,7 @@ jobs:
               if [ -f "$f" ]; then
                 echo "### $f"
                 echo '```'
-                tail -n 90 "$f"
+                { grep -nE "Caused by:|What went wrong|Execution failed|error:|^e: |FAILURE:|FAILED|Exception" "$f" | head -n 25; echo "--- tail ---"; tail -n 45 "$f"; }
                 echo '```'
               fi
             done
