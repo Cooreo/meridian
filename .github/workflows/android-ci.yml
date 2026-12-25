@@ -52,14 +52,16 @@ jobs:
           mkdir -p artifacts
           timeout 300 emulator -avd smoke -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -verbose > artifacts/emulator-boot.log 2>&1 &
           EMUPID=$!
-          adb wait-for-device
-          for i in $(seq 1 120); do
-            BOOT=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+          for i in $(seq 1 90); do
+            BOOT=$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             [ "$BOOT" = "1" ] && break
-            sleep 3
+            if ! kill -0 $EMUPID 2>/dev/null; then echo "EMULATOR DIED at poll $i"; break; fi
+            sleep 2
           done
-          echo "BOOT_COMPLETED=$BOOT after ${i} polls"
+          echo "BOOT_COMPLETED=${BOOT:-unset} after ${i} polls"
           adb devices -l
+          echo "=== emulator-boot.log ==="
+          tail -n 40 artifacts/emulator-boot.log
           bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
           RESULT=${PIPESTATUS[0]}
           kill $EMUPID 2>/dev/null || true
@@ -92,7 +94,7 @@ jobs:
               if [ -f "$f" ]; then
                 echo "### $f"
                 echo '```'
-                { grep -nE "Caused by:|What went wrong|Execution failed|error:|^e: |FAILURE:|FAILED|Exception" "$f" | head -n 25; echo "--- tail ---"; tail -n 45 "$f"; }
+                { grep -nE "Caused by:|What went wrong|Execution failed|error:|^e: |FAILURE:|FAILED|Exception|EMULATOR|BOOT_COMPLETED" "$f" | head -n 25; echo "--- tail ---"; tail -n 60 "$f"; }
                 echo '```'
               fi
             done
