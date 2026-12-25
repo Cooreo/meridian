@@ -1,6 +1,7 @@
 package app.meridian.calendar
 
 import app.meridian.calendar.model.Category
+import app.meridian.calendar.model.QuickAddParser
 import app.meridian.calendar.model.MeridianEvent
 import app.meridian.calendar.model.RepeatRule
 import app.meridian.calendar.model.formatRemainingCompact
@@ -39,5 +40,44 @@ class ModelLogicTest {
     fun categoryAndRepeatNamesRoundTrip() {
         Category.values().forEach { assertEquals(it, Category.fromName(it.name)) }
         RepeatRule.values().forEach { assertEquals(it, RepeatRule.fromName(it.name)) }
+    }
+}
+
+
+class QuickAddParserTest {
+    private val zone = ZoneId.of("Europe/Warsaw")
+    private val now = ZonedDateTime.of(2026, 12, 24, 10, 0, 0, 0, zone).toInstant().toEpochMilli()
+
+    private fun local(epoch: Long) = ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(epoch), zone)
+
+    @Test
+    fun dentistTomorrow15() {
+        val d = QuickAddParser.parse("Dentist tomorrow 15:00", now, zone)!!
+        assertEquals("Dentist", d.event.title)
+        assertEquals(Category.HEALTH, d.event.category)
+        assertEquals(25, local(d.event.startEpochMs).dayOfMonth)
+        assertEquals(15, local(d.event.startEpochMs).hour)
+        assertEquals(0, local(d.event.startEpochMs).minute)
+    }
+
+    @Test
+    fun relativeAnd12HourTime() {
+        val d = QuickAddParser.parse("Call mom in 2 hours", now, zone)!!
+        assertEquals("Call mom", d.event.title)
+        assertEquals(12, local(d.event.startEpochMs).hour)
+        val d2 = QuickAddParser.parse("Review at 4pm tomorrow", now, zone)!!
+        assertEquals("Review", d2.event.title)
+        assertEquals(16, local(d2.event.startEpochMs).hour)
+        assertEquals(25, local(d2.event.startEpochMs).dayOfMonth)
+    }
+
+    @Test
+    fun isoDateAndBlankInput() {
+        val d = QuickAddParser.parse("Flight to Rome 2027-01-10 08:30", now, zone)!!
+        assertEquals("Flight to Rome", d.event.title)
+        assertEquals(Category.TRAVEL, d.event.category)
+        assertEquals(10, local(d.event.startEpochMs).dayOfMonth)
+        assertEquals(8, local(d.event.startEpochMs).hour)
+        assertEquals(null, QuickAddParser.parse("   ", now, zone))
     }
 }

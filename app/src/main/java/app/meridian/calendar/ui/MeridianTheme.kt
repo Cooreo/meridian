@@ -198,10 +198,10 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun isMeridianDark(): Boolean {
+fun isMeridianDark(override: ThemeMode? = null): Boolean {
     val context = LocalContext.current
     val settings = remember(context) { SettingsStore(context) }
-    return when (settings.themeMode) {
+    return when (override ?: settings.themeMode) {
         ThemeMode.DARK -> true
         ThemeMode.LIGHT -> false
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -209,8 +209,8 @@ fun isMeridianDark(): Boolean {
 }
 
 @Composable
-fun MeridianTheme(content: @Composable () -> Unit) {
-    val dark = isMeridianDark()
+fun MeridianTheme(themeMode: ThemeMode? = null, content: @Composable () -> Unit) {
+    val dark = isMeridianDark(themeMode)
     MaterialTheme(
         colorScheme = if (dark) DarkScheme else LightScheme,
         typography = AppTypography,
@@ -221,13 +221,13 @@ fun MeridianTheme(content: @Composable () -> Unit) {
 
 /** Returns animation duration in ms; 0 when the user prefers reduced motion. */
 @Composable
-fun rememberMotionMs(): Int {
+fun rememberMotionMs(compactOverride: Boolean = false): Int {
     val context: Context = LocalContext.current
     return remember(context) {
         val scale = runCatching {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         }.getOrDefault(1f)
-        val compact = SettingsStore(context).compactMotion
+        val compact = compactOverride || SettingsStore(context).compactMotion
         if (compact || scale <= 0.01f) 0 else 320
     }
 }

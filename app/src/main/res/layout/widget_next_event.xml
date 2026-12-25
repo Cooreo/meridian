@@ -1,35 +1,34 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#0B1628"
-    android:padding="14dp">
+    android:background="@drawable/widget_background"
+    android:padding="16dp">
     <TextView
         android:id="@+id/widget_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/display_medium"
         android:text="@string/widget_empty"
-        android:textColor="#EAF0F6"
-        android:textSize="14sp"
-        android:textStyle="bold"
+        android:textColor="#F3EFE6"
+        android:textSize="15sp"
         android:maxLines="1"
         android:ellipsize="end" />
     <TextView
         android:id="@+id/widget_remaining"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:textColor="#8FA6BD"
-        android:textSize="12sp"
+        android:layout_marginTop="5dp"
+        android:fontFamily="@font/mono_regular"
+        android:textColor="#9D988E"
+        android:textSize="11sp"
         android:maxLines="1"
         android:ellipsize="end" />
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:layout_marginTop="10dp"
-        android:background="#233248">
+        android:layout_height="7dp"
+        android:layout_marginTop="14dp">
         <ProgressBar
             android:id="@+id/widget_progress"
             style="?android:attr/progressBarStyleHorizontal"
