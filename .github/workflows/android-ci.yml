@@ -37,7 +37,8 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Install emulator and image
         run: |
-          set -euo pipefail
+          set -euxo pipefail
+          exec > >(tee ci-sdk.log) 2>&1
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           echo "ANDROID_HOME=$ANDROID_HOME"
           which sdkmanager avdmanager emulator adb
