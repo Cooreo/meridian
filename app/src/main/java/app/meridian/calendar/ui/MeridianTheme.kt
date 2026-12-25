@@ -199,7 +199,8 @@ private val AppShapes = Shapes(
 
 @Composable
 fun isMeridianDark(): Boolean {
-    val settings = remember { SettingsStore(LocalContext.current) }
+    val context = LocalContext.current
+    val settings = remember(context) { SettingsStore(context) }
     return when (settings.themeMode) {
         ThemeMode.DARK -> true
         ThemeMode.LIGHT -> false
