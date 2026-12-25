@@ -68,7 +68,7 @@ fun ListView(
     val grouped = remember(events, now) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(now), zone)
-        val weekEnd = today.plusDays(7 - today.dayOfWeek.value)
+        val weekEnd = today.plusDays((7 - today.dayOfWeek.value).toLong())
         val buckets = enumValues<Group>().associateWith { mutableListOf<Pair<MeridianEvent, Long>>() }
         events.forEach { e ->
             val occ = e.nextOccurrence(now)

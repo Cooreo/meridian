@@ -617,7 +617,7 @@ class MainActivity : ComponentActivity() {
                                 startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
                             }
                         }
-                        ReminderScheduler.rescheduleAll(this)
+                        ReminderScheduler.rescheduleAll(this@MainActivity)
                     },
                     onExactAlarms = {
                         if (Build.VERSION.SDK_INT >= 31) runCatching {
