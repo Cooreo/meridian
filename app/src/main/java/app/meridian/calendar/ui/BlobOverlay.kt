@@ -79,7 +79,7 @@ fun BlobOverlay(
             Canvas(Modifier.fillMaxWidth().height(300.dp)) {
                 val cx = size.width / 2f
                 val cy = size.height / 2f
-                val base = minOf(size.width, size.height) * 0.27f * appear.value
+                val base = (minOf(size.width, size.height) * 0.27f * appear.value).coerceAtLeast(1f)
                 val t = System.nanoTime() / 1_000_000_000f
                 val motionScale = if (motionMs == 0) 0.15f else 1f
                 val energy = (amplitude.coerceIn(0f, 1f) * 0.24f + 0.04f) * motionScale
@@ -87,9 +87,9 @@ fun BlobOverlay(
                     listOf(
                         MeridianColors.Accent.copy(alpha = 0.20f + amplitude * 0.20f),
                         Color.Transparent
-                    ), center = Offset(cx, cy), radius = base * 2.3f
+                    ), center = Offset(cx, cy), radius = (base * 2.3f).coerceAtLeast(1f)
                 )
-                drawCircle(brush = glow, radius = base * 2.3f, center = Offset(cx, cy))
+                drawCircle(brush = glow, radius = (base * 2.3f).coerceAtLeast(1f), center = Offset(cx, cy))
                 drawCircle(
                     color = MeridianColors.Accent.copy(alpha = 0.18f),
                     radius = base * 1.42f, center = Offset(cx, cy),
