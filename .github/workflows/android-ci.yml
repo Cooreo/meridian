@@ -40,10 +40,11 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          target: aosp_atd
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash scripts/emulator_smoke.sh
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log; exit ${PIPESTATUS[0]}
       - name: Publish diagnostics
         if: always()
         env:
@@ -51,7 +52,7 @@ jobs:
         run: |
           {
             echo "## CI run ${{ github.run_id }} — ${{ job.status }}"
-            for f in ci-build.log ci-test.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
+            for f in ci-build.log ci-test.log ci-emulator.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
               if [ -f "$f" ]; then
                 echo "### $f"
                 echo '```'
