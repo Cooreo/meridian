@@ -45,7 +45,20 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" 2>&1 | tee ci-sdk.log
           which emulator
-          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force 2>&1 | tee -a ci-sdk.log
+          mkdir -p "$HOME/.android/avd/smoke.avd"
+          cat > "$HOME/.android/avd/smoke.ini" <<AVDEOF
+path=$HOME/.android/avd/smoke.avd
+target=android-34
+abi.type=x86_64
+image.sysdir.1=system-images/android-34/google_apis/x86_64/
+AVDEOF
+          cat > "$HOME/.android/avd/smoke.avd/config.ini" <<AVDEOF
+hw.keyboard=yes
+hw.ramSize=2048
+disk.dataPartition.size=2048M
+avd.ini.displayname=smoke
+AVDEOF
+          emulator -list-avds | tee -a ci-sdk.log
           ls -la "$ANDROID_HOME/system-images/android-34/google_apis/x86_64" | tee -a ci-sdk.log
       - name: AVD boot diagnostics and manual launch smoke
         run: |
