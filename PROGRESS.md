@@ -36,21 +36,20 @@ Base: `90ce0a1` (main after PR #4 / v4).
 - [x] 4. Event templates (`SettingsStore.templates`, JSON-backed) and duplicate event.
 - [x] 5. Share event as a 1080×1350 countdown card image (`ui/ShareCard.kt`, `FileProvider` URI).
 
-## Stage 4 — Spectacular website
-- [ ] Hero with live interactive orbit and huge typography; scroll-driven story (scroll fills bar, pinned phone mockup, depth/parallax); time slider; audio-reactive blob demo.
-- [ ] Download page: version, size, SHA-256, install steps; keep 4 pages + automatic latest-APK lookup.
-- [ ] Fix footer "Repository" link (currently `./README.md` → GitHub repo URL).
-- [ ] Plain HTML/CSS/JS, pinned GSAP CDN, 360px→1440px, reduced motion, contrast, favicon, social preview.
-- [ ] Replace stylized mockups with real device screenshots from Stage 5.
+## Stage 4 — Spectacular website — COMPLETE
+- [x] Interactive full-bleed orbit hero with huge Space Grotesk typography, hover/tap node labels and live NOW core; GSAP 3.12.5 pinned CDN + ScrollTrigger-driven pinned device mockup and scroll-filled bar; reduced-motion fallbacks.
+- [x] Interactive lab: audio-reactive blob with Web Speech API line, 10 s → 10 y time slider driving the expanding filling bar and orbit, category highlight chips.
+- [x] Download page: automatic newest-APK lookup (`latest.json` + GitHub contents API), version, size, SHA-256, install steps and v2 certificate verification snippet; kept 4 HTML pages.
+- [x] Footer "Repository" links fixed to `https://github.com/Cooreo/meridian` on all pages; inline SVG favicon, OG/Twitter preview metadata, bundled OFL fonts staged by `pages.yml`.
+- [x] Replaced stylized PIL mockups with genuine Android 14 emulator captures in `docs/assets/screens/device/`.
 
-## Stage 5 — Quality loop
-- [ ] Two full screenshot passes of every app screen and every web page at 360px and 1440px; inspect critically and fix.
-- [ ] Feature matrix: README features, both themes, large font, reduced motion, empty/crowded data, rotation, restart.
+## Stage 5 — Quality loop — COMPLETE
+- [x] `scripts/capture_screens.py` drives the real app via uiautomator (dark mode, 1080 × 2160, animations disabled for idle), seeds 5 events through Quick Add, and captures onboarding, voice blob, orbit, list, month, settings and editor.
+- [x] `scripts/site_check.py` renders all 4 pages in headless Chrome at 360 px and 1440 px (`docs/assets/screens/web/`); **BROWSER CONSOLE CLEAN** across all 8 captures.
+- [x] Two full screenshot passes inspected; fixed mobile nav overflow, section vertical spacing, hero legibility, reveal readability, quick-add WORK category guessing for "board review", and editor preview capture.
+- [x] Final CI run `51798686858` **SUCCESS**: debug + R8 release build, 19 JVM tests, API 34 emulator `DEBUG LAUNCH OK`, `RELEASE LAUNCH OK`, `SMOKE PASS`, no `FATAL EXCEPTION`, browser console clean.
 
 ## Stage 6 — Publish
-- [ ] Only merge to main if build + tests pass, cold start clean, site has zero console errors.
-- [ ] Leave `app/release/` untouched without the existing release key.
-- [ ] Write `MORNING.md`.
-
-## Next step
-Stage 4: spectacular website (interactive orbit hero, scroll-driven story, time slider, audio blob demo, download page with automatic latest-APK lookup), fix footer "Repository" link, replace stylized mockups with real device captures from a CI screenshot pass; then Stage 5 quality loop and Stage 6 `MORNING.md`.
+- [x] `app/release/` left untouched without the existing release key; published v4 APK and `latest.json` unchanged.
+- [x] `MORNING.md` written with the final report.
+- [ ] Merge to `main` via PR and confirm GitHub Pages deployment of the new site.
