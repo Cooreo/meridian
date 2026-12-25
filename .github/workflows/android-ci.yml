@@ -38,12 +38,11 @@ jobs:
       - name: Install emulator and image
         run: |
           set -euxo pipefail
-          exec > >(tee ci-sdk.log) 2>&1
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           echo "ANDROID_HOME=$ANDROID_HOME"
           which sdkmanager avdmanager adb
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "platform-tools" "platforms;android-34" "emulator" "system-images;android-34;google_apis;x86_64" 2>&1 | tee ci-sdk.log
+          sdkmanager --install "platform-tools" "platforms;android-34" "emulator" "system-images;android-34;google_apis;x86_64" >/dev/null 2>&1
           which emulator
           mkdir -p "$HOME/.android/avd/smoke.avd"
           cat > "$HOME/.android/avd/smoke.ini" <<AVDEOF
@@ -53,14 +52,16 @@ jobs:
           image.sysdir.1=system-images/android-34/google_apis/x86_64/
           AVDEOF
           cat > "$HOME/.android/avd/smoke.avd/config.ini" <<AVDEOF
+          image.sysdir.1=system-images/android-34/google_apis/x86_64/
           hw.cpu.arch=x86_64
           hw.keyboard=yes
           hw.ramSize=2048
           disk.dataPartition.size=2048M
           avd.ini.displayname=smoke
           AVDEOF
-          emulator -list-avds | tee -a ci-sdk.log
-          ls -la "$ANDROID_HOME/system-images/android-34/google_apis/x86_64" | tee -a ci-sdk.log
+          cat "$HOME/.android/avd/smoke.ini" "$HOME/.android/avd/smoke.avd/config.ini"
+          emulator -list-avds | tee ci-sdk.log
+          ls -la "$ANDROID_HOME/system-images/android-34/google_apis/x86_64/system.img" | tee -a ci-sdk.log
       - name: AVD boot diagnostics and manual launch smoke
         run: |
           set -x
