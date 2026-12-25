@@ -40,10 +40,10 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: aosp_atd
+          target: google_apis
           disable-animations: false
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             echo "EMULATOR SCRIPT START $(date -u)"
             bash scripts/emulator_smoke.sh 2>&1 | tee ci-emulator.log
