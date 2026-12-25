@@ -37,8 +37,8 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Install emulator and image
         run: |
-          sdkmanager --install "emulator" "system-images;android-34;google_apis;x86_64"
-          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force
+          sdkmanager --install "emulator" "system-images;android-34;google_apis;x86_64" 2>&1 | tee ci-sdk.log
+          echo no | avdmanager create avd -n smoke -k "system-images;android-34;google_apis;x86_64" --force 2>&1 | tee -a ci-sdk.log
       - name: AVD boot diagnostics and manual launch smoke
         run: |
           set -x
@@ -88,7 +88,7 @@ jobs:
           {
             echo "## CI run ${{ github.run_id }} — ${{ job.status }}"
             ls -la artifacts/ ci-*.log 2>&1 || true
-            for f in ci-build.log ci-test.log ci-emulator.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
+            for f in ci-sdk.log ci-build.log ci-test.log ci-emulator.log artifacts/fail-logcat.txt artifacts/logcat-debug.txt artifacts/logcat-release.txt; do
               if [ -f "$f" ]; then
                 echo "### $f"
                 echo '```'
