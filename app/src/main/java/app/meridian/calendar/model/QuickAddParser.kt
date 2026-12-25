@@ -175,7 +175,7 @@ object QuickAddParser {
             Regex("""\b(flight|train|airport|hotel|trip|travel|vacation|boarding)\b""").containsMatchIn(t) -> Category.TRAVEL
             Regex("""\b(rent|tax|bank|invoice|pay|payment|salary|budget|bill)\b""").containsMatchIn(t) -> Category.FINANCE
             Regex("""\b(wedding|launch|graduation|birthday|anniversary|milestone)\b""").containsMatchIn(t) -> Category.MILESTONE
-            Regex("""\b(meeting|standup|deadline|client|work|project|interview|presentation|call)\b""").containsMatchIn(t) -> Category.WORK
+            Regex("""\b(meeting|standup|deadline|client|work|project|interview|presentation|call|board|review)\b""").containsMatchIn(t) -> Category.WORK
             Regex("""\b(dinner|lunch|coffee|party|friends|family|date)\b""").containsMatchIn(t) -> Category.PERSONAL
             else -> Category.OTHER
         }

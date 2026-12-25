@@ -204,6 +204,12 @@ def main():
     if not tap_text("+", timeout=3, exact=True):
         tap_xy(w - 110, h - 110)
     time.sleep(0.7)
+    field = first_edit_text()
+    if field:
+        tap_xy(*field)
+        type_text("Dentist tomorrow 15:00")
+        adb("shell", "input", "keyevent", "111", check=False)
+        time.sleep(0.8)
     shot("07-editor.png")
     print("SCREEN CAPTURE COMPLETE", flush=True)
 
