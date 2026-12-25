@@ -22,8 +22,14 @@ jobs:
       - name: Build debug and release APKs
         run: |
           set +e
-          gradle :app:assembleDebug :app:assembleRelease -PciReleaseDebugSigning --stacktrace 2>&1 | tee ci-build.log
-          exit ${PIPESTATUS[0]}
+          for attempt in 1 2 3; do
+            gradle :app:assembleDebug :app:assembleRelease -PciReleaseDebugSigning --stacktrace 2>&1 | tee ci-build.log
+            code=${PIPESTATUS[0]}
+            [ "$code" -eq 0 ] && exit 0
+            echo "Build attempt $attempt failed; retrying (transient mirror 429 possible)..."
+            sleep 15
+          done
+          exit "$code"
       - name: Run JVM unit tests
         run: |
           set +e
